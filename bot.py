@@ -31,6 +31,24 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 HISTORY_FILE = BASE / "history.json"
 ROUTES_FILE = BASE / "routes.json"
+EVENTS_FILE = BASE / "events.json"
+
+MONTHS_PL = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec",
+             "sierpień", "wrzesień", "październik", "listopad", "grudzień"]
+
+REGIONS = {
+    "Azja": ["BKK", "HKT", "SGN", "HAN", "DPS", "TYO", "SEL", "CMB", "MLE"],
+    "Ameryka": ["NYC", "MIA", "CUN"],
+    "Afryka": ["ZNZ", "RAK"],
+    "BliskiWschód": ["DXB"],
+    "Europa": ["LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI"],
+}
+
+# Ile dni przed wydarzeniem zaczynamy wrzucać zestawienia i jak często (dni)
+EVENT_LOOKAHEAD_DAYS = 100
+EVENT_POST_EVERY_DAYS = 7
+EVENT_MAX_ITEMS = 8
+EVENT_MAX_PER_RUN = 2  # max zestawień na jedno uruchomienie
 
 PRICES_URL = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 LINKS_URL = "https://api.travelpayouts.com/links/v1/create"
@@ -191,7 +209,54 @@ def load_json(path, default):
     return default
 
 
-def build_message(deal, link):
+def tag_word(text):
+    """Zamienia tekst na hashtag bez spacji i myślników."""
+    return "#" + "".join(ch for ch in text if ch.isalnum())
+
+
+def region_of(code):
+    for name, codes in REGIONS.items():
+        if code in codes:
+            return name
+    return None
+
+
+def to_date(iso):
+    if not iso:
+        return None
+    try:
+        return date.fromisoformat(iso[:10])
+    except ValueError:
+        return None
+
+
+def in_range(d, rng):
+    return d is not None and date.fromisoformat(rng[0]) <= d <= date.fromisoformat(rng[1])
+
+
+def matching_events(ticket, events):
+    dep, ret = to_date(ticket.get("departure_at")), to_date(ticket.get("return_at"))
+    return [e for e in events if in_range(dep, e["dep"]) and in_range(ret, e["ret"])]
+
+
+def hashtags(origin, destination, ticket, events):
+    tags = []
+    dep = to_date(ticket.get("departure_at"))
+    if dep:
+        tags.append(tag_word(MONTHS_PL[dep.month - 1]))
+    region = region_of(destination)
+    if region:
+        tags.append(tag_word(region))
+    tags.append(tag_word(city(destination)))
+    tags.append(tag_word("z" + city(origin)))
+    for e in matching_events(ticket, events):
+        t = "#" + e["tag"]
+        if t not in tags:
+            tags.append(t)
+    return " ".join(tags)
+
+
+def build_message(deal, link, events=()):
     t = deal["ticket"]
     lines = [f"✈️ <b>{city(deal['origin'])} → {city(deal['destination'])}</b>"]
     price_line = f"💰 <b>{pln(deal['price'])}</b>"
@@ -204,8 +269,111 @@ def build_message(deal, link):
     if transfers is not None:
         lines.append("🛫 bez przesiadek" if transfers == 0 else f"🔁 przesiadki: {transfers}")
     lines.append(f'👉 <a href="{link}">Sprawdź lot</a>')
+    lines.append("")
+    lines.append(hashtags(deal["origin"], deal["destination"], t, events))
     lines.append("<i>Ceny zmieniają się szybko – sprawdź przed zakupem. Link partnerski.</i>")
     return "\n".join(lines)
+
+
+# ---------- zestawienia na wydarzenia (majówka, ferie...) ----------
+
+def months_between(start, end):
+    out, y, m = [], start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        out.append(f"{y}-{m:02d}")
+        m += 1
+        if m == 13:
+            y, m = y + 1, 1
+    return out
+
+
+def round_trips(token, origin, destination, month, market):
+    params = {
+        "origin": origin, "destination": destination, "departure_at": month,
+        "one_way": "false", "currency": "pln", "sorting": "price",
+        "limit": 100, "token": token,
+    }
+    if market:
+        params["market"] = market
+    data = http_json(PRICES_URL + "?" + urllib.parse.urlencode(params))
+    if not data.get("success"):
+        return []
+    return data.get("data") or []
+
+
+def event_digests(cfg, history, dry_run):
+    """Raz w tygodniu dla nadchodzących wydarzeń: najtańsze loty w ich terminach."""
+    events = cfg["events"]
+    today = date.today()
+    posted = history.setdefault("event_posts", {})
+    done = 0
+    for e in sorted(events, key=lambda x: x["dep"][0]):
+        if done >= EVENT_MAX_PER_RUN:
+            break
+        start = date.fromisoformat(e["dep"][0])
+        days_to = (start - today).days
+        if not (2 <= days_to <= EVENT_LOOKAHEAD_DAYS):
+            continue
+        key = f"{e['tag']}-{e['dep'][0]}"
+        last = posted.get(key)
+        if last and (today - date.fromisoformat(last)).days < EVENT_POST_EVERY_DAYS:
+            continue
+
+        dests = cfg["destinations"] if e.get("destinations") in (None, "all") else e["destinations"]
+        months = months_between(start, date.fromisoformat(e["dep"][1]))
+        print(f"\n[wydarzenie] {e['name']}: szukam lotów...")
+        found = []
+        for o in cfg["origins"]:
+            for d in dests:
+                best = None
+                for m in months:
+                    try:
+                        tickets = round_trips(cfg["token"], o, d, m, cfg["market"])
+                    except Exception as ex:  # noqa: BLE001
+                        print(f"  {o}-{d}: błąd {ex}")
+                        tickets = []
+                    finally:
+                        time.sleep(0.4)
+                    for t in tickets:
+                        if in_range(to_date(t.get("departure_at")), e["dep"]) and \
+                           in_range(to_date(t.get("return_at")), e["ret"]):
+                            if best is None or t["price"] < best["price"]:
+                                best = t
+                if best:
+                    found.append((o, d, best))
+        if not found:
+            print("  brak lotów w tych terminach (jeszcze)")
+            continue
+
+        found.sort(key=lambda x: x[2]["price"])
+        found = found[:EVENT_MAX_ITEMS]
+        raw = [AVIASALES + t["link"] for _, _, t in found if t.get("link")]
+        links = partner_links(cfg["token"], cfg["project_id"], cfg["marker"], raw) if raw else {}
+
+        d0 = date.fromisoformat(e["dep"][0]).strftime("%d.%m")
+        d1 = date.fromisoformat(e["ret"][1]).strftime("%d.%m.%Y")
+        lines = [f"{e.get('emoji', '✈️')} <b>{e['name']}</b>",
+                 f"Najtańsze loty w obie strony ({d0} – {d1}):", ""]
+        for o, d, t in found:
+            url = AVIASALES + t.get("link", "")
+            link = links.get(url, with_marker(url, cfg["marker"]))
+            dates = f"{nice_date(t.get('departure_at'))[:5]}–{nice_date(t.get('return_at'))[:5]}"
+            lines.append(f'• {city(o)} → {city(d)}: <b>{pln(t["price"])}</b> ({dates}) '
+                         f'<a href="{link}">sprawdź</a>')
+        lines += ["", f"#{e['tag']} #zestawienie",
+                  "<i>Ceny z ostatnich 48 h – sprawdź przed zakupem. Linki partnerskie.</i>"]
+        msg = "\n".join(lines)
+        if dry_run:
+            print("\n" + msg)
+            done += 1
+            continue
+        try:
+            telegram_send(cfg["bot_token"], cfg["chat_id"], msg)
+            posted[key] = today.isoformat()
+            done += 1
+            time.sleep(1)
+        except Exception as ex:  # noqa: BLE001
+            print(f"Nie wysłano zestawienia {e['name']}: {ex}")
 
 
 # ---------- glowna logika ----------
@@ -231,6 +399,7 @@ def main():
     months = months_ahead(int(routes.get("months_ahead", 6)))
     thresholds = routes.get("thresholds", {})
     one_way = bool(routes.get("one_way", False))
+    events = load_json(EVENTS_FILE, {}).get("events", [])
 
     if test_mode:
         o, d, m = origins[0], destinations[0], months[1]
@@ -313,7 +482,7 @@ def main():
         for x in deals:
             raw = AVIASALES + x["ticket"].get("link", "")
             link = links.get(raw, with_marker(raw, marker))
-            msg = build_message(x, link)
+            msg = build_message(x, link, events)
             if dry_run:
                 print("\n" + msg)
                 continue
@@ -323,6 +492,13 @@ def main():
                 time.sleep(1)
             except Exception as e:  # noqa: BLE001
                 print(f"Nie wysłano alertu {x['key']}: {e}")
+
+    if events:
+        event_digests({
+            "events": events, "origins": origins, "destinations": destinations,
+            "token": tp_token, "market": market, "marker": marker,
+            "project_id": project_id, "bot_token": bot_token, "chat_id": chat_id,
+        }, history, dry_run)
 
     HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
     print("Zapisano history.json")

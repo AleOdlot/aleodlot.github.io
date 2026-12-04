@@ -1,0 +1,69 @@
+{
+  "_info": "Okna dat: dep = kiedy można wylecieć, ret = kiedy można wrócić (od-do, włącznie). destinations: 'all' albo lista kodów.",
+  "events": [
+    {
+      "name": "Sylwester",
+      "emoji": "🎆",
+      "tag": "sylwester",
+      "dep": ["2026-12-27", "2026-12-31"],
+      "ret": ["2027-01-01", "2027-01-06"],
+      "destinations": "all"
+    },
+    {
+      "name": "Ferie zimowe – I tura (dolnośląskie, łódzkie, opolskie, podkarpackie, podlaskie, śląskie)",
+      "emoji": "⛷️",
+      "tag": "ferie",
+      "dep": ["2027-01-16", "2027-01-19"],
+      "ret": ["2027-01-23", "2027-02-01"],
+      "destinations": "all"
+    },
+    {
+      "name": "Ferie zimowe – II tura (lubelskie, mazowieckie, pomorskie, świętokrzyskie)",
+      "emoji": "⛷️",
+      "tag": "ferie",
+      "dep": ["2027-01-30", "2027-02-02"],
+      "ret": ["2027-02-06", "2027-02-15"],
+      "destinations": "all"
+    },
+    {
+      "name": "Walentynki",
+      "emoji": "❤️",
+      "tag": "walentynki",
+      "dep": ["2027-02-11", "2027-02-13"],
+      "ret": ["2027-02-14", "2027-02-16"],
+      "destinations": ["LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI", "RAK"]
+    },
+    {
+      "name": "Ferie zimowe – III tura (kujawsko-pomorskie, lubuskie, małopolskie, warmińsko-mazurskie, wielkopolskie, zachodniopomorskie)",
+      "emoji": "⛷️",
+      "tag": "ferie",
+      "dep": ["2027-02-13", "2027-02-16"],
+      "ret": ["2027-02-20", "2027-03-01"],
+      "destinations": "all"
+    },
+    {
+      "name": "Wielkanoc",
+      "emoji": "🐣",
+      "tag": "wielkanoc",
+      "dep": ["2027-03-25", "2027-03-27"],
+      "ret": ["2027-03-28", "2027-03-30"],
+      "destinations": ["LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI", "RAK", "DXB"]
+    },
+    {
+      "name": "Majówka",
+      "emoji": "🌸",
+      "tag": "majówka",
+      "dep": ["2027-04-29", "2027-05-01"],
+      "ret": ["2027-05-02", "2027-05-04"],
+      "destinations": ["LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI", "RAK"]
+    },
+    {
+      "name": "Boże Ciało",
+      "emoji": "☀️",
+      "tag": "bożeciało",
+      "dep": ["2027-05-26", "2027-05-27"],
+      "ret": ["2027-05-30", "2027-05-31"],
+      "destinations": ["LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI", "RAK"]
+    }
+  ]
+}
