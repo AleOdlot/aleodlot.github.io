@@ -1,5 +1,5 @@
 {
-  "origins": ["WAW", "KRK"],
+  "origins": ["WAW", "KRK", "GDN", "WRO", "KTW", "POZ", "PRG", "BER"],
   "destinations": [
     "BKK", "HAN", "SGN", "DPS", "HKT", "TYO", "SEL", "CMB", "MLE", "ZNZ",
     "DXB", "NYC", "MIA", "CUN",
@@ -8,9 +8,13 @@
   "months_ahead": 6,
   "one_way": false,
   "thresholds": {
-    "WAW-BKK": 1800,
-    "WAW-HAN": 2000,
-    "WAW-NYC": 1300,
-    "KRK-BCN": 200
+    "WAW-BKK": 2200,
+    "WAW-HAN": 2300,
+    "WAW-SGN": 2400,
+    "WAW-NYC": 1500,
+    "KRK-BCN": 250,
+    "KRK-ATH": 300,
+    "BER-NYC": 1300,
+    "PRG-BKK": 2200
   }
 }
