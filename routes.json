@@ -1,0 +1,16 @@
+{
+  "origins": ["WAW", "KRK"],
+  "destinations": [
+    "BKK", "HAN", "SGN", "DPS", "HKT", "TYO", "SEL", "CMB", "MLE", "ZNZ",
+    "DXB", "NYC", "MIA", "CUN",
+    "LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI", "RAK"
+  ],
+  "months_ahead": 6,
+  "one_way": false,
+  "thresholds": {
+    "WAW-BKK": 1800,
+    "WAW-HAN": 2000,
+    "WAW-NYC": 1300,
+    "KRK-BCN": 200
+  }
+}
