@@ -84,4 +84,4 @@ Na GitHubie edytujesz plik ołówkiem ✏️ bezpośrednio na stronie.
 - „chat not found” – bot nie jest administratorem kanału albo zły `TG_CHAT_ID`.
 - Linki bez skróconej formy – sprawdź `TP_PROJECT_ID` w liście projektów Travelpayouts
   (link i tak zawiera Twój marker, więc prowizja się liczy).
-- Każdy inny błąd: skopiuj go i wklej Claude.
+- Każdy inny błąd: skopiuj go i wklej Claude..
