@@ -26,6 +26,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import geo
 from datetime import date, datetime
 from pathlib import Path
 
@@ -76,6 +78,8 @@ CITY_NAMES = {
 FROM_TAGS = {
     "WAW": "zWarszawy", "KRK": "zKrakowa", "GDN": "zGdańska", "WRO": "zWrocławia",
     "KTW": "zKatowic", "POZ": "zPoznania", "PRG": "zPragi", "BER": "zBerlina",
+    "RZE": "zRzeszowa", "SZZ": "zeSzczecina", "LCJ": "zŁodzi", "LUZ": "zLublina",
+    "BZG": "zBydgoszczy", "VIE": "zWiednia", "BUD": "zBudapesztu",
 }
 
 
@@ -318,7 +322,10 @@ CITY_EN = {
 }
 # W UE działa roaming jak w domu - eSIM proponujemy tylko poza UE
 NO_ESIM = {"PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "TCI"}
-CAR_PLACES = {"TCI", "LIS", "MAD", "MIA", "CUN", "DPS", "RAK", "HKT"}
+CAR_PLACES = {"TCI", "LIS", "MAD", "MIA", "CUN", "DPS", "RAK", "HKT", "AGP", "ALC", "PMI", "FAO",
+              "FNC", "LPA", "ACE", "FUE", "CTA", "PMO", "HER", "CHQ", "RHO", "CFU", "MLA", "LCA",
+              "PFO", "SPU", "DBV", "ZAD", "BRI", "NAP", "OPO", "SVQ", "VLC", "AGA", "KEF", "REK",
+              "LAX", "SFO", "KBV", "TBS", "KUT", "NCE"}
 
 
 def kiwi_url(origin, destination, ticket):
@@ -339,8 +346,8 @@ def extra_urls(destination, ticket, origin=None):
     k = kiwi_url(origin, destination, ticket) if origin else None
     if k:
         out.append(("🥝 Porównaj na Kiwi", k))
-    name = CITY_EN.get(destination)
-    if not name:
+    name = CITY_EN.get(destination) or geo.name_en(destination)
+    if not name or name == destination:
         return out
     q = urllib.parse.quote(name)
     dep, ret = to_date(ticket.get("departure_at")), to_date(ticket.get("return_at"))
@@ -348,11 +355,11 @@ def extra_urls(destination, ticket, origin=None):
     if dep and ret:
         hotel += f"&checkin={dep.isoformat()}&checkout={ret.isoformat()}"
     out.append(("🏨 Hotel", hotel))
-    if destination not in NO_ESIM:
+    if not geo.in_eu(destination):
         out.append(("📱 eSIM", "https://yesim.app/"))
     # Kilka programów na kategorię - pokazujemy pierwszy, do którego jesteś podłączony
     asia = region_of(destination) == "Azja"
-    if destination not in NO_ESIM:
+    if not geo.in_eu(destination):
         out += [("📱 eSIM", "https://saily.com/"), ("📱 eSIM", "https://www.airalo.com/")]
     tours = [("🎟 Atrakcje", f"https://www.getyourguide.com/s/?q={q}"),
              ("🎟 Atrakcje", "https://www.tiqets.com/"), ("🎟 Atrakcje", "https://wegotrip.com/")]
@@ -402,7 +409,7 @@ def extras_line(destination, ticket, converted, origin=None):
 # ---------- pomocnicze ----------
 
 def city(code):
-    return CITY_NAMES.get(code, code)
+    return CITY_NAMES.get(code) or geo.name_pl(code)
 
 
 def pln(value):
@@ -434,10 +441,7 @@ def tag_word(text):
 
 
 def region_of(code):
-    for name, codes in REGIONS.items():
-        if code in codes:
-            return name
-    return None
+    return geo.region(code)
 
 
 def to_date(iso):
@@ -506,7 +510,7 @@ def build_message(deal, link, events=(), extras=""):
     return "\n".join(lines)
 
 
-# ---------- zestawienia na wydarzenia (majówka, ferie...) ----------
+# ---------- zbieranie cen: wszystkie kierunki z danego lotniska ----------
 
 def months_between(start, end):
     out, y, m = [], start.year, start.month
@@ -518,23 +522,11 @@ def months_between(start, end):
     return out
 
 
-_RT_CACHE = {}
-
-
-def round_trips(token, origin, destination, month, market):
-    ck = (origin, destination, month)
-    if ck in _RT_CACHE:
-        return _RT_CACHE[ck]
-    _RT_CACHE[ck] = _round_trips(token, origin, destination, month, market)
-    time.sleep(0.3)
-    return _RT_CACHE[ck]
-
-
-def _round_trips(token, origin, destination, month, market):
+def sweep(token, origin, month, market, unique):
+    """Najtańsze loty w obie strony z lotniska do WSZYSTKICH kierunków w danym miesiącu."""
     params = {
-        "origin": origin, "destination": destination, "departure_at": month,
-        "one_way": "false", "currency": "pln", "sorting": "price",
-        "limit": 100, "token": token,
+        "origin": origin, "departure_at": month, "one_way": "false", "currency": "pln",
+        "sorting": "price", "limit": 1000, "unique": "true" if unique else "false", "token": token,
     }
     if market:
         params["market"] = market
@@ -544,153 +536,176 @@ def _round_trips(token, origin, destination, month, market):
     return data.get("data") or []
 
 
-def event_digests(cfg, history, dry_run):
-    """Raz w tygodniu dla nadchodzących wydarzeń: najtańsze loty w ich terminach."""
-    events = cfg["events"]
-    today = date.today()
-    posted = history.setdefault("event_posts", {})
-    done = 0
-    for e in sorted(events, key=lambda x: x["dep"][0]):
-        if done >= EVENT_MAX_PER_RUN:
-            break
-        start = date.fromisoformat(e["dep"][0])
-        days_to = (start - today).days
-        if not (2 <= days_to <= EVENT_LOOKAHEAD_DAYS):
-            continue
-        key = f"{e['tag']}-{e['dep'][0]}"
-        last = posted.get(key)
-        if last and (today - date.fromisoformat(last)).days < EVENT_POST_EVERY_DAYS:
-            continue
-
-        dests = cfg["destinations"] if e.get("destinations") in (None, "all") else e["destinations"]
-        months = months_between(start, date.fromisoformat(e["dep"][1]))
-        print(f"\n[wydarzenie] {e['name']}: szukam lotów...")
-        found = []
-        for o in cfg["origins"]:
-            for d in dests:
-                best = None
-                for m in months:
-                    try:
-                        tickets = round_trips(cfg["token"], o, d, m, cfg["market"])
-                    except Exception as ex:  # noqa: BLE001
-                        print(f"  {o}-{d}: błąd {ex}")
-                        tickets = []
-                    for t in tickets:
-                        if in_range(to_date(t.get("departure_at")), e["dep"]) and \
-                           in_range(to_date(t.get("return_at")), e["ret"]):
-                            if best is None or t["price"] < best["price"]:
-                                best = t
-                if best:
-                    found.append((o, d, best))
-        if not found:
-            print("  brak lotów w tych terminach (jeszcze)")
-            continue
-
-        found.sort(key=lambda x: x[2]["price"])
-        found = found[:EVENT_MAX_ITEMS]
-        history.setdefault("site_lists", {})[key] = {
-            "name": e["name"].split(" (")[0], "emoji": e.get("emoji", ""),
-            "updated": today.strftime("%d.%m.%Y"),
-            "items": [{"o": o, "d": d, "t": slim(t)} for o, d, t in found]}
-        raw = [AVIASALES + t["link"] for _, _, t in found if t.get("link")]
-        links = partner_links(cfg["token"], cfg["project_id"], cfg["marker"], raw) if raw else {}
-
-        d0 = date.fromisoformat(e["dep"][0]).strftime("%d.%m")
-        d1 = date.fromisoformat(e["ret"][1]).strftime("%d.%m.%Y")
-        lines = [f"{e.get('emoji', '✈️')} <b>{e['name']}</b>",
-                 f"Najtańsze loty w obie strony ({d0} – {d1}):", ""]
-        for o, d, t in found:
-            url = AVIASALES + t.get("link", "")
-            link = links.get(url, with_marker(url, cfg["marker"]))
-            dates = f"{nice_date(t.get('departure_at'))[:5]}–{nice_date(t.get('return_at'))[:5]}"
-            lines.append(f'• {city(o)} → {city(d)}: <b>{pln(t["price"])}</b> ({dates}) '
-                         f'<a href="{link}">sprawdź</a>')
-        lines += ["", f"#{e['tag']} #zestawienie",
-                  "<i>Ceny z ostatnich 48 h – sprawdź przed zakupem. Linki partnerskie.</i>"]
-        msg = "\n".join(lines)
-        if dry_run:
-            print("\n" + msg)
-            done += 1
-            continue
-        try:
-            telegram_send(cfg["bot_token"], cfg["chat_id"], msg)
-            posted[key] = today.isoformat()
-            done += 1
-            time.sleep(1)
-        except Exception as ex:  # noqa: BLE001
-            print(f"Nie wysłano zestawienia {e['name']}: {ex}")
-
-
-def weekend_digest(cfg, history, dry_run):
-    """Raz w tygodniu: najtańsze wypady weekendowe w najbliższych tygodniach."""
-    today = date.today()
-    posted = history.setdefault("event_posts", {})
-    last = posted.get("weekend")
-    if last and (today - date.fromisoformat(last)).days < EVENT_POST_EVERY_DAYS:
-        return
-    dests = [d for d in cfg["destinations"] if d in WEEKEND_DESTINATIONS]
-    end = date.fromordinal(today.toordinal() + WEEKEND_DAYS_AHEAD)
-    months = months_between(today, end)
-    print("\n[weekend] szukam wypadów weekendowych...")
-    found = []
-    for o in cfg["origins"]:
-        for d in dests:
-            if o == d:
-                continue
-            best = None
-            for m in months:
+def collect_all(token, origins, months, market):
+    """best[(o, d, miesiąc)] = najtańszy bilet; pool = wiele biletów z różnymi datami."""
+    best, pool, seen = {}, [], set()
+    for o in origins:
+        occ = geo.country(o)
+        for m in months:
+            count = 0
+            for unique in (True, False):
                 try:
-                    tickets = round_trips(cfg["token"], o, d, m, cfg["market"])
-                except Exception as ex:  # noqa: BLE001
-                    print(f"  {o}-{d}: błąd {ex}")
-                    tickets = []
+                    tickets = sweep(token, o, m, market, unique)
+                except urllib.error.HTTPError as e:
+                    print(f"[{o} {m}] błąd HTTP {e.code}")
+                    if e.code == 401:
+                        sys.exit("BŁĄD: zły TP_TOKEN.")
+                    time.sleep(2)
+                    continue
+                except Exception as e:  # noqa: BLE001
+                    print(f"[{o} {m}] błąd {e}")
+                    continue
+                finally:
+                    time.sleep(0.3)
                 for t in tickets:
-                    dep = to_date(t.get("departure_at"))
-                    if not dep or not (2 <= (dep - today).days <= WEEKEND_DAYS_AHEAD):
+                    d = t.get("destination")
+                    if not d or d == o or not t.get("price") or not t.get("return_at"):
                         continue
-                    if is_weekend(t) and (best is None or t["price"] < best["price"]):
-                        best = t
-            if best:
-                found.append((o, d, best))
-    if not found:
-        print("  brak weekendowych lotów")
-        return
-    found.sort(key=lambda x: x[2]["price"])
-    found = found[:WEEKEND_MAX_ITEMS]
-    history.setdefault("site_lists", {})["weekend"] = {
-        "name": "Weekendy", "updated": today.strftime("%d.%m.%Y"),
-        "items": [{"o": o, "d": d, "t": slim(t)} for o, d, t in found]}
-    raw = [AVIASALES + t["link"] for _, _, t in found if t.get("link")]
+                    if occ and geo.country(d) == occ:
+                        continue  # bez lotów krajowych
+                    if (t.get("transfers") or 0) > 2:
+                        continue
+                    count += 1
+                    k = (o, d, m)
+                    if k not in best or t["price"] < best[k]["price"]:
+                        best[k] = t
+                    sig = (o, d, (t.get("departure_at") or "")[:10], (t.get("return_at") or "")[:10])
+                    if sig not in seen:
+                        seen.add(sig)
+                        pool.append((o, d, t))
+            print(f"[{o} {m}] biletów: {count}, kierunków: {len({k[1] for k in best if k[0] == o and k[2] == m})}")
+    return best, pool
+
+
+# ---------- listy: wydarzenia, miesiące, długość wyjazdu ----------
+
+def cheapest_unique(items, n):
+    """Najtańsze bilety, po jednym na kierunek."""
+    out, seen = [], set()
+    for o, d, t in sorted(items, key=lambda x: x[2]["price"]):
+        if d in seen:
+            continue
+        seen.add(d)
+        out.append({"o": o, "d": d, "t": slim(t)})
+        if len(out) >= n:
+            break
+    return out
+
+
+def trip_days(t):
+    dep, ret = to_date(t.get("departure_at")), to_date(t.get("return_at"))
+    return (ret - dep).days if dep and ret else None
+
+
+LENGTHS = [
+    ("weekend", "Weekend", "🎒", "2–4 dni", lambda t: is_weekend(t)),
+    ("tydzien", "Tydzień", "🏖️", "5–9 dni", lambda t: 5 <= (trip_days(t) or 0) <= 9),
+    ("dluzej", "Dłużej", "🌴", "10 dni i więcej", lambda t: 10 <= (trip_days(t) or 0) <= 30),
+]
+
+
+def build_lists(pool, events, months):
+    today = date.today()
+    fut = [(o, d, t) for o, d, t in pool
+           if to_date(t.get("departure_at")) and (to_date(t["departure_at"]) - today).days >= 2]
+    lists = {}
+    for e in events:
+        allowed = None if e.get("destinations") in (None, "all") else set(e["destinations"])
+        items = [(o, d, t) for o, d, t in fut
+                 if in_range(to_date(t.get("departure_at")), e["dep"])
+                 and in_range(to_date(t.get("return_at")), e["ret"])
+                 and (allowed is None or d in allowed)]
+        if items:
+            lists[f"ev:{e['tag']}-{e['dep'][0]}"] = {
+                "kind": "event", "name": e["name"].split(" (")[0], "emoji": e.get("emoji", "🎉"),
+                "tag": e["tag"], "dep": e["dep"], "ret": e["ret"], "sort": e["dep"][0],
+                "items": cheapest_unique(items, 40)}
+    for m in months:
+        items = [(o, d, t) for o, d, t in fut if (t.get("departure_at") or "")[:7] == m]
+        if items:
+            y, mm = m.split("-")
+            lists[f"m:{m}"] = {"kind": "month", "name": f"{MONTHS_PL[int(mm) - 1].capitalize()} {y}",
+                               "emoji": "🗓", "sort": m, "items": cheapest_unique(items, 40)}
+    for idx, (slug_, name, emoji, sub, test) in enumerate(LENGTHS):
+        horizon = 60 if slug_ == "weekend" else 200
+        items = [(o, d, t) for o, d, t in fut
+                 if test(t) and (to_date(t["departure_at"]) - today).days <= horizon]
+        if items:
+            lists[f"len:{slug_}"] = {"kind": "length", "slug": slug_, "name": name, "emoji": emoji,
+                                     "sub": sub, "sort": str(idx), "items": cheapest_unique(items, 40)}
+    return lists
+
+
+# ---------- zestawienia na Telegram ----------
+
+def post_digest(cfg, title, intro, items, tags, dry_run):
+    raw = [AVIASALES + i["t"]["link"] for i in items if i["t"].get("link")]
     links = partner_links(cfg["token"], cfg["project_id"], cfg["marker"], raw) if raw else {}
     days_pl = ["pon", "wt", "śr", "czw", "pt", "sob", "nd"]
-    lines = ["🎒 <b>Weekendowe wypady</b>",
-             "Najtańsze loty na weekend w najbliższych tygodniach:", ""]
-    for o, d, t in found:
+    lines = [title, intro, ""]
+    for i in items:
+        t = i["t"]
         url = AVIASALES + t.get("link", "")
         link = links.get(url, with_marker(url, cfg["marker"]))
         dep, ret = to_date(t["departure_at"]), to_date(t["return_at"])
         when = f"{days_pl[dep.weekday()]} {dep:%d.%m} – {days_pl[ret.weekday()]} {ret:%d.%m}"
-        lines.append(f'• {city(o)} → {city(d)}: <b>{pln(t["price"])}</b> ({when}) '
+        lines.append(f'• {city(i["o"])} → {city(i["d"])}: <b>{pln(t["price"])}</b> ({when}) '
                      f'<a href="{link}">sprawdź</a>')
-    lines += ["", "#weekend #zestawienie",
-              "<i>Ceny z ostatnich 48 h – sprawdź przed zakupem. Linki partnerskie.</i>"]
+    lines += ["", tags, "<i>Ceny z ostatnich 48 h – sprawdź przed zakupem. Linki partnerskie.</i>"]
     msg = "\n".join(lines)
     if dry_run:
         print("\n" + msg)
-        return
-    try:
-        telegram_send(cfg["bot_token"], cfg["chat_id"], msg)
-        posted["weekend"] = today.isoformat()
-    except Exception as ex:  # noqa: BLE001
-        print(f"Nie wysłano zestawienia weekendowego: {ex}")
+        return True
+    telegram_send(cfg["bot_token"], cfg["chat_id"], msg)
+    time.sleep(1)
+    return True
+
+
+def telegram_digests(cfg, history, lists, dry_run):
+    today = date.today()
+    posted = history.setdefault("event_posts", {})
+    done = 0
+    for key, lst in sorted(lists.items(), key=lambda x: x[1]["sort"]):
+        if lst["kind"] != "event" or done >= EVENT_MAX_PER_RUN:
+            continue
+        days_to = (date.fromisoformat(lst["dep"][0]) - today).days
+        pkey = key[3:]
+        last = posted.get(pkey)
+        if not (2 <= days_to <= EVENT_LOOKAHEAD_DAYS):
+            continue
+        if last and (today - date.fromisoformat(last)).days < EVENT_POST_EVERY_DAYS:
+            continue
+        d0 = date.fromisoformat(lst["dep"][0]).strftime("%d.%m")
+        d1 = date.fromisoformat(lst["ret"][1]).strftime("%d.%m.%Y")
+        try:
+            post_digest(cfg, f"{lst['emoji']} <b>{lst['name']}</b>",
+                        f"Najtańsze loty w obie strony ({d0} – {d1}):",
+                        lst["items"][:EVENT_MAX_ITEMS], f"#{lst['tag']} #zestawienie", dry_run)
+            posted[pkey] = today.isoformat()
+            done += 1
+        except Exception as e:  # noqa: BLE001
+            print(f"Nie wysłano zestawienia {lst['name']}: {e}")
+    wk = lists.get("len:weekend")
+    last = posted.get("weekend")
+    if wk and not (last and (today - date.fromisoformat(last)).days < EVENT_POST_EVERY_DAYS):
+        items = [i for i in wk["items"]
+                 if (to_date(i["t"]["departure_at"]) - today).days <= WEEKEND_DAYS_AHEAD][:WEEKEND_MAX_ITEMS]
+        if items:
+            try:
+                post_digest(cfg, "🎒 <b>Weekendowe wypady</b>",
+                            "Najtańsze loty na weekend w najbliższych tygodniach:",
+                            items, "#weekend #zestawienie", dry_run)
+                posted["weekend"] = today.isoformat()
+            except Exception as e:  # noqa: BLE001
+                print(f"Nie wysłano zestawienia weekendowego: {e}")
 
 
 # ---------- strona internetowa (AleOdlot) ----------
 
-SITE_MAX_NEW_LINKS = 400  # ile nowych linków partnerskich generujemy na jedno uruchomienie
+SITE_MAX_NEW_LINKS = 500  # ile nowych linków partnerskich generujemy na jedno uruchomienie
 
 
-def build_site(history, origins, destinations, tp_token, marker, project_id, chat_id):
+def build_site(history, lists, origins, tp_token, marker, project_id, chat_id):
     import site_gen
     site_project = os.environ.get("TP_SITE_PROJECT_ID") or project_id
     site_url = os.environ.get("SITE_URL", "https://aleodlot.github.io/")
@@ -698,12 +713,18 @@ def build_site(history, origins, destinations, tp_token, marker, project_id, cha
     def fly_url(t):
         return AVIASALES + (t.get("link") or "").split("?")[0]
 
-    # zbieramy wszystkie potrzebne linki
-    routes = site_gen.collect(history, origins, destinations)
+    routes = site_gen.collect(history, origins)
     tickets = [t for v in routes.values() for t in v]
     tickets += [x["t"] for x in history.get("deals_log", [])]
-    tickets += [i["t"] for lst in history.get("site_lists", {}).values() for i in lst.get("items", [])]
-    fly = sorted({fly_url(t) for t in tickets if t.get("link")})
+    tickets += [i["t"] for lst in lists.values() for i in lst["items"]]
+    # najpierw linki z list i najtańszych terminów (najważniejsze), potem reszta
+    priority = [i["t"] for lst in lists.values() for i in lst["items"]]
+    priority += [min(v, key=lambda x: x["price"]) for v in routes.values()]
+    order = []
+    for t in priority + tickets:
+        u = fly_url(t)
+        if t.get("link") and u not in order:
+            order.append(u)
     extras = set()
     for (o, d), v in routes.items():
         best = min(v, key=lambda x: x["price"])
@@ -711,22 +732,22 @@ def build_site(history, origins, destinations, tp_token, marker, project_id, cha
     extras |= {u for _, u in SITE_STATIC_URLS}
 
     cache = history.get("site_links", {})
-    missing_fly = [u for u in fly if u not in cache][:SITE_MAX_NEW_LINKS]
-    missing_ext = [u for u in sorted(extras) if u not in cache][:max(0, SITE_MAX_NEW_LINKS - len(missing_fly))]
+    missing_fly = [u for u in order if u not in cache][:SITE_MAX_NEW_LINKS]
+    missing_ext = [u for u in sorted(extras) if u not in cache][:max(100, SITE_MAX_NEW_LINKS - len(missing_fly))]
     if missing_fly:
         cache.update(partner_links(tp_token, site_project, marker, missing_fly, strict=True))
     if missing_ext:
-        got = partner_links(tp_token, site_project, marker, missing_ext, strict=True)
-        cache.update(got)
-    used = set(fly) | extras
+        cache.update(partner_links(tp_token, site_project, marker, missing_ext, strict=True))
+    used = set(order) | extras
     history["site_links"] = {u: v for u, v in cache.items() if u in used}
 
     cfg = {
         "out_dir": str(BASE / "docs"),
         "site_url": site_url,
         "telegram": chat_id.lstrip("@") if chat_id else "",
-        "origins": origins, "destinations": destinations,
+        "origins": origins,
         "city": city, "region": region_of,
+        "lists": lists,
         "links": history["site_links"],
         "extra_urls": extra_urls,
         "pick_extras": pick_extras,
@@ -736,10 +757,35 @@ def build_site(history, origins, destinations, tp_token, marker, project_id, cha
     site_gen.build(history, cfg)
 
 
+# ---------- historia cen (kompaktowa) ----------
+
+def migrate_history(history):
+    px = history.setdefault("px", {})
+    for k, series in history.pop("prices", {}).items():
+        if series:
+            px[k] = {"d": series[-1]["d"], "p": [e["p"] for e in series][-30:]}
+    history.pop("site_lists", None)
+    history.setdefault("alerts", {})
+    history.setdefault("latest", {})
+
+
+def prune_history(history):
+    today = date.today()
+    keep_px = {k: v for k, v in history["px"].items()
+               if (today - date.fromisoformat(v["d"])).days <= 21}
+    history["px"] = keep_px
+    history["latest"] = {k: v for k, v in history["latest"].items()
+                         if (today - date.fromisoformat(v.get("seen", "2000-01-01"))).days <= 3
+                         and (v.get("departure_at") or "")[:10] >= today.isoformat()}
+    history["alerts"] = {k: v for k, v in history["alerts"].items()
+                         if (today - date.fromisoformat(v["d"])).days <= 30}
+
+
 # ---------- glowna logika ----------
 
 def main():
     load_env()
+    geo.load()
     test_mode = "--test" in sys.argv
     dry_run = "--dry" in sys.argv
 
@@ -755,88 +801,59 @@ def main():
 
     routes = load_json(ROUTES_FILE, {})
     origins = routes.get("origins", ["WAW"])
-    destinations = routes.get("destinations", [])
     months = months_ahead(int(routes.get("months_ahead", 6)))
     thresholds = routes.get("thresholds", {})
-    one_way = bool(routes.get("one_way", False))
     events = load_json(EVENTS_FILE, {}).get("events", [])
 
     if test_mode:
-        o, d, m = origins[0], destinations[0], months[1]
-        print(f"Test: szukam najtańszego lotu {o} → {d} w {m}...")
-        t = cheapest_ticket(tp_token, o, d, m, market, one_way)
-        print("Wynik:", json.dumps(t, ensure_ascii=False, indent=2) if t else
-              "brak danych (spróbuj innej trasy albo ustaw TP_MARKET= pusty w .env)")
-        telegram_send(bot_token, chat_id, "✅ Bot działa! Wkrótce pierwsze okazje lotnicze.")
-        print("Wiadomość testowa wysłana na Telegram.")
+        o, m = origins[0], months[1]
+        print(f"Test: loty z {o} w {m}...")
+        ts = sweep(tp_token, o, m, market, True)
+        print(f"Znaleziono {len(ts)} kierunków. Przykład:",
+              json.dumps(ts[:2], ensure_ascii=False, indent=2) if ts else "brak danych")
+        telegram_send(bot_token, chat_id, "✅ Bot działa!")
         return
 
-    history = load_json(HISTORY_FILE, {"prices": {}, "alerts": {}})
+    history = load_json(HISTORY_FILE, {})
+    migrate_history(history)
     today = date.today().isoformat()
+
+    best, pool = collect_all(tp_token, origins, months, market)
+    print(f"\nRazem: {len(best)} tras×miesięcy, {len({k[1] for k in best})} kierunków, {len(pool)} terminów")
+
     deals = []
+    for (o, d, m), t in best.items():
+        key = f"{o}-{d}-{m}"
+        price = float(t["price"])
+        history["latest"][key] = dict(slim(t), seen=today)
+        entry = history["px"].get(key)
+        past = list(entry["p"]) if entry else []
+        if entry and entry["d"] == today:
+            past = past[:-1]
+        history["px"][key] = {"d": today, "p": (past + [price])[-30:]}
 
-    total = len(origins) * len(destinations) * len(months)
-    n = 0
-    for o in origins:
-        for d in destinations:
-            if o == d:
+        reason, median, drop = None, None, 0.0
+        if len(past) >= min_history:
+            median = statistics.median(past)
+            drop = (median - price) / median if median else 0
+            if drop >= drop_needed:
+                reason = "spadek"
+        limit = thresholds.get(f"{o}-{d}")
+        if limit and price <= limit:
+            reason = reason or "próg"
+        if not reason:
+            continue
+        last = history["alerts"].get(key)
+        if last:
+            days = (date.today() - date.fromisoformat(last["d"])).days
+            if days < 7 and price >= last["p"] * 0.95:
                 continue
-            for m in months:
-                n += 1
-                key = f"{o}-{d}-{m}"
-                try:
-                    t = cheapest_ticket(tp_token, o, d, m, market, one_way)
-                except urllib.error.HTTPError as e:
-                    print(f"[{n}/{total}] {key}: błąd HTTP {e.code}")
-                    if e.code == 401:
-                        sys.exit("BŁĄD: zły TP_TOKEN.")
-                    time.sleep(2)
-                    continue
-                except Exception as e:  # noqa: BLE001
-                    print(f"[{n}/{total}] {key}: błąd {e}")
-                    continue
-                finally:
-                    time.sleep(0.3)  # nie zasypujemy API
-
-                if not t or not t.get("price"):
-                    continue
-                price = float(t["price"])
-                print(f"[{n}/{total}] {key}: {pln(price)}")
-
-                history.setdefault("latest", {})[key] = {
-                    k: t.get(k) for k in ("price", "departure_at", "return_at", "transfers", "link")}
-                series = history["prices"].setdefault(key, [])
-                past = [e["p"] for e in series if e["d"] != today]
-                series[:] = [e for e in series if e["d"] != today] + [{"d": today, "p": price}]
-                series[:] = series[-90:]
-
-                reason, median, drop = None, None, 0.0
-                if len(past) >= min_history:
-                    median = statistics.median(past)
-                    drop = (median - price) / median if median else 0
-                    if drop >= drop_needed:
-                        reason = "spadek"
-                limit = thresholds.get(f"{o}-{d}")
-                if limit and price <= limit:
-                    reason = reason or "próg"
-
-                if not reason:
-                    continue
-
-                last = history["alerts"].get(key)
-                if last:
-                    days = (date.today() - date.fromisoformat(last["d"])).days
-                    if days < 7 and price >= last["p"] * 0.95:
-                        continue  # juz informowalismy o podobnej cenie
-
-                deals.append({
-                    "key": key, "origin": o, "destination": d, "price": price,
-                    "median": median, "drop": drop, "ticket": t,
-                })
+        deals.append({"key": key, "origin": o, "destination": d, "price": price,
+                      "median": median, "drop": drop, "ticket": t})
 
     deals.sort(key=lambda x: x["drop"], reverse=True)
     deals = deals[:max_alerts]
-    print(f"\nZnalezione okazje: {len(deals)}")
+    print(f"Znalezione okazje: {len(deals)}")
 
     if deals:
         raw_urls = [AVIASALES + x["ticket"]["link"] for x in deals if x["ticket"].get("link")]
@@ -872,22 +889,22 @@ def main():
             except Exception as e:  # noqa: BLE001
                 print(f"Nie wysłano alertu {x['key']}: {e}")
 
-    digest_cfg = {
-        "events": events, "origins": origins, "destinations": destinations,
-        "token": tp_token, "market": market, "marker": marker,
-        "project_id": project_id, "bot_token": bot_token, "chat_id": chat_id,
-    }
-    if events:
-        event_digests(digest_cfg, history, dry_run)
-    weekend_digest(digest_cfg, history, dry_run)
+    lists = build_lists(pool, events, months)
+    print(f"Listy: {', '.join(sorted(lists))}")
+    digest_cfg = {"token": tp_token, "marker": marker, "project_id": project_id,
+                  "bot_token": bot_token, "chat_id": chat_id}
+    telegram_digests(digest_cfg, history, lists, dry_run)
 
+    prune_history(history)
     if os.environ.get("SITE", "1") == "1":
         try:
-            build_site(history, origins, destinations, tp_token, marker, project_id, chat_id)
+            build_site(history, lists, origins, tp_token, marker, project_id, chat_id)
         except Exception as e:  # noqa: BLE001
+            import traceback
+            traceback.print_exc()
             print(f"[strona] błąd generowania: {e}")
 
-    HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
+    HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("Zapisano history.json")
 
 

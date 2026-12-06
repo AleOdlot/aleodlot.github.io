@@ -1,9 +1,20 @@
 {
-  "origins": ["WAW", "KRK", "GDN", "WRO", "KTW", "POZ", "PRG", "BER"],
-  "destinations": [
-    "BKK", "HAN", "SGN", "DPS", "HKT", "TYO", "SEL", "CMB", "MLE", "ZNZ",
-    "DXB", "NYC", "MIA", "CUN",
-    "LON", "PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "IST", "TCI", "RAK"
+  "origins": [
+    "WAW",
+    "KRK",
+    "GDN",
+    "WRO",
+    "KTW",
+    "POZ",
+    "RZE",
+    "SZZ",
+    "LCJ",
+    "LUZ",
+    "BZG",
+    "PRG",
+    "BER",
+    "VIE",
+    "BUD"
   ],
   "months_ahead": 6,
   "one_way": false,
@@ -16,5 +27,6 @@
     "KRK-ATH": 300,
     "BER-NYC": 1300,
     "PRG-BKK": 2200
-  }
+  },
+  "_info": "Bot sprawdza WSZYSTKIE kierunki z tych lotnisk. 'destinations' nie jest już potrzebne."
 }
