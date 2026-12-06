@@ -17,6 +17,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 SITE_NAME = "AleOdlot"
+GOOGLE_VERIFICATION = "THs09c2bbUbBMa-8AyE8FT9cJ39s3ZrCQjrfMbVqlZM"
 TAGLINE = "Tanie loty z Polski i okolic – codziennie sprawdzamy ceny za Ciebie"
 
 FROM_PHRASE = {
@@ -91,6 +92,10 @@ justify-content:space-between;flex-wrap:wrap}
 .note{color:var(--muted);font-size:14px}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;background:#fff}
 .crumbs{font-size:14px;color:var(--muted);margin:16px 0 0}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.tile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);
+border-radius:14px;padding:14px 16px;color:var(--ink)}.tile:hover{border-color:var(--brand);text-decoration:none}
+.tile .ti{font-size:26px}section.alt{background:#eef2ff}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){.nav a{margin-left:10px;font-size:13px}.logo{font-size:18px}.logo i{display:none}
 th,td{padding:10px 8px;font-size:14px}.hide-m{display:none}.hero{padding:32px 0}}
@@ -107,6 +112,7 @@ def page(cfg, path, title, description, body, depth):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(canonical)}">
+<meta name="google-site-verification" content="{GOOGLE_VERIFICATION}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{esc(canonical)}">
 <link rel="stylesheet" href="{root}assets/style.css">
@@ -149,6 +155,17 @@ def dates_txt(t):
     if t.get("return_at"):
         return f"{nice_short(t['departure_at'])} – {nice(t['return_at'])}"
     return f"{nice(t.get('departure_at'))} (w jedną stronę)"
+
+
+def airhelp_box(cfg):
+    links = dict(cfg.get("static_links", []))
+    if "airhelp" not in links:
+        return ""
+    return f"""<section><div class="wrap"><div class="tg" style="background:#fef3c7">
+<div><b>✈️ Lot opóźniony lub odwołany?</b><br>
+<span class="note">Przy opóźnieniu ponad 3 h możesz mieć prawo do odszkodowania do 600 € (przepisy UE). Sprawdź za darmo.</span></div>
+<a class="btn dark" href="{esc(links['airhelp'])}" rel="nofollow sponsored">Sprawdź odszkodowanie</a>
+</div></div></section>"""
 
 
 def tg_box(cfg):
@@ -205,10 +222,8 @@ def route_card(cfg, o, d, t, link, href=None, drop=None):
 
 
 def extras_html(cfg, o, d, t):
-    items = []
-    for label, url in cfg["extra_urls"](d, t, o):
-        if url in cfg["links"]:
-            items.append(f'<a href="{esc(cfg["links"][url])}" rel="nofollow sponsored">{esc(label)}</a>')
+    items = [f'<a href="{esc(link)}" rel="nofollow sponsored">{esc(label)}</a>'
+             for label, link in cfg["pick_extras"](cfg["extra_urls"](d, t, o), cfg["links"])]
     if not items:
         return ""
     return '<h2>Przyda się w podróży</h2><div class="extras">' + "".join(items) + "</div>"
@@ -274,7 +289,7 @@ gdy cena spada o 30% lub więcej.</p>"""
 <p class="note">Ceny z wyszukiwań z ostatnich 48 h. Mogą się zmienić – sprawdź przed zakupem.</p>
 {extras_html(cfg, o, d, best)}
 {faq}
-</div></section>{tg_box(cfg)}"""
+</div></section>{airhelp_box(cfg)}{tg_box(cfg)}"""
         write(route_path(o, d), f"Tanie loty {frm} {to} od {pln(best['price'])} | {SITE_NAME}",
               f"Tanie loty {frm} {to} od {pln(best['price'])}. Sprawdź ceny w kolejnych miesiącach "
               f"i najtańsze terminy – aktualizowane 2× dziennie.", body, 2)
@@ -304,11 +319,15 @@ gdy cena spada o 30% lub więcej.</p>"""
         if items:
             lists[k] = dict(lst, items=items)
     ev_links = []
+    ev_tiles = []
     for key, lst in sorted(lists.items()):
         if key == "weekend" or not lst.get("items"):
             continue
         s = slug(lst["name"])
         ev_links.append(f'<a href="{s}/">{esc(lst.get("emoji", ""))} {esc(lst["name"])}</a>')
+        cheapest = min(i["t"]["price"] for i in lst["items"])
+        ev_tiles.append((lst["items"][0]["t"].get("departure_at", ""), f'wydarzenia/{s}/',
+                         lst.get("emoji", "🎉"), lst["name"], cheapest))
         cards = "".join(route_card(cfg, i["o"], i["d"], i["t"], link_for(i["t"])) for i in lst["items"])
         body = f"""<div class="hero"><div class="wrap"><h1>{esc(lst.get('emoji', ''))} Loty: {esc(lst['name'])}</h1>
 <p>Najtańsze loty w obie strony w tym terminie</p></div></div>
@@ -350,14 +369,30 @@ gdy cena spada o 30% lub więcej.</p>"""
             region_html += f"<h2>{name}: najtańsze teraz</h2><div class='grid'>" + "".join(
                 route_card(cfg, o, d, t, link_for(t), href=route_path(o, d).replace("index.html", ""))
                 for o, d, t in by_region[reg]) + "</div><br>"
-    origin_pills = "".join(f'<a href="{slug(FROM_PHRASE.get(o, "z " + city(o)))}/">✈️ '
-                           f'{esc(FROM_PHRASE.get(o, "z " + city(o)))}</a>' for o in origins)
+    def tile(href, icon, title, sub):
+        return (f'<a class="tile" href="{href}"><span class="ti">{icon}</span>'
+                f'<span><b>{esc(title)}</b><br><span class="note">{esc(sub)}</span></span></a>')
+
+    origin_tiles = ""
+    for o in origins:
+        n = sum(1 for (oo, _d) in cheapest_by_route if oo == o)
+        prices = [t["price"] for (oo, _d), t in cheapest_by_route.items() if oo == o]
+        sub = f"{n} kierunków · od {pln(min(prices))}" if prices else "wkrótce"
+        origin_tiles += tile(f'{slug(FROM_PHRASE.get(o, "z " + city(o)))}/', "✈️",
+                             city(o), sub)
+    theme_tiles = ""
+    wk_items = lists.get("weekend", {}).get("items", [])
+    theme_tiles += tile("weekendy/", "🎒", "Weekendy",
+                        f"od {pln(min(i['t']['price'] for i in wk_items))}" if wk_items else "piątek–niedziela")
+    for _d, href, icon, name, cheapest in sorted(ev_tiles):
+        theme_tiles += tile(href, icon, name, f"od {pln(cheapest)}")
     body = f"""<div class="hero"><div class="wrap"><h1>Tanie loty z Polski – {SITE_NAME}</h1>
 <p>{TAGLINE}</p><a class="btn" href="https://t.me/{esc(cfg['telegram'])}" rel="nofollow">🔔 Alerty na Telegramie</a></div></div>
-<section><div class="wrap"><h2>Skąd lecisz?</h2><div class="pills">{origin_pills}</div>
-<div class="pills"><a href="weekendy/">🎒 Weekendy</a><a href="wydarzenia/">🎉 Ferie, majówka i inne</a></div></div></section>
+<section><div class="wrap"><h2>✈️ Skąd lecisz?</h2><div class="tiles">{origin_tiles}</div></div></section>
+<section class="alt"><div class="wrap"><h2>🗓 Na kiedy?</h2><p class="note">Weekendy, ferie, majówka i inne terminy – najtańsze loty w obie strony.</p>
+<div class="tiles">{theme_tiles}</div></div></section>
 {f'<section><div class="wrap"><h2>🔥 Najnowsze okazje</h2><div class="grid">{deal_cards}</div></div></section>' if deal_cards else ''}
-<section><div class="wrap">{region_html}</div></section>{tg_box(cfg)}"""
+<section><div class="wrap">{region_html}</div></section>{airhelp_box(cfg)}{tg_box(cfg)}"""
     write("index.html", f"{SITE_NAME} – tanie loty z Polski, alerty i okazje",
           "Tanie loty z Warszawy, Krakowa, Gdańska, Wrocławia, Katowic, Poznania, Pragi i Berlina. "
           "Okazje do Azji, Europy i USA – ceny sprawdzane codziennie.", body, 0)

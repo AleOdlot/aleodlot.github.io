@@ -350,17 +350,48 @@ def extra_urls(destination, ticket, origin=None):
     out.append(("🏨 Hotel", hotel))
     if destination not in NO_ESIM:
         out.append(("📱 eSIM", "https://yesim.app/"))
-    out.append(("🎟 Atrakcje", f"https://www.getyourguide.com/s/?q={q}"))
+    # Kilka programów na kategorię - pokazujemy pierwszy, do którego jesteś podłączony
+    asia = region_of(destination) == "Azja"
+    if destination not in NO_ESIM:
+        out += [("📱 eSIM", "https://saily.com/"), ("📱 eSIM", "https://www.airalo.com/")]
+    tours = [("🎟 Atrakcje", f"https://www.getyourguide.com/s/?q={q}"),
+             ("🎟 Atrakcje", "https://www.tiqets.com/"), ("🎟 Atrakcje", "https://wegotrip.com/")]
+    klook = [("🎟 Atrakcje", "https://www.klook.com/")]
+    out += (klook + tours) if asia else (tours + klook)
+    out += [("🚕 Transfer z lotniska", "https://kiwitaxi.com/"),
+            ("🚕 Transfer z lotniska", "https://www.welcomepickups.com/"),
+            ("🚕 Transfer z lotniska", "https://gettransfer.com/")]
     if destination in CAR_PLACES:
-        out.append(("🚗 Auto", "https://www.discovercars.com/"))
+        out += [("🚗 Auto", "https://getrentacar.com/"), ("🚗 Auto", "https://localrent.com/"),
+                ("🚗 Auto", "https://www.discovercars.com/"), ("🚗 Auto", "https://www.qeeq.com/"),
+                ("🚗 Auto", "https://www.economybookings.com/"), ("🚗 Auto", "https://www.autoeurope.com/")]
+    if region_of(destination) == "Europa":
+        out.append(("🧳 Przechowalnia bagażu", "https://radicalstorage.com/"))
+    return out
+
+
+# Stałe linki na stronie (niezależne od kierunku)
+SITE_STATIC_URLS = [
+    ("airhelp", "https://www.airhelp.com/pl/"),
+    ("airhelp", "https://www.compensair.com/"),
+]
+
+
+def pick_extras(items, converted):
+    """Z listy (etykieta, url) zostawia po jednym działającym linku na etykietę."""
+    seen, out = set(), []
+    for label, u in items:
+        if u in converted and label not in seen:
+            seen.add(label)
+            out.append((label, converted[u]))
     return out
 
 
 def extras_line(destination, ticket, converted, origin=None):
-    items = [(label, u) for label, u in extra_urls(destination, ticket, origin) if u in converted]
+    items = pick_extras(extra_urls(destination, ticket, origin), converted)
     lines = []
-    kiwi = [f'<a href="{converted[u]}">{label}</a>' for label, u in items if "kiwi.com" in u]
-    rest = [f'<a href="{converted[u]}">{label}</a>' for label, u in items if "kiwi.com" not in u]
+    kiwi = [f'<a href="{link}">{label}</a>' for label, link in items if "Kiwi" in label]
+    rest = [f'<a href="{link}">{label}</a>' for label, link in items if "Kiwi" not in label]
     if kiwi:
         lines.append(kiwi[0])
     if rest:
@@ -677,6 +708,7 @@ def build_site(history, origins, destinations, tp_token, marker, project_id, cha
     for (o, d), v in routes.items():
         best = min(v, key=lambda x: x["price"])
         extras |= {u for _, u in extra_urls(d, best, o)}
+    extras |= {u for _, u in SITE_STATIC_URLS}
 
     cache = history.get("site_links", {})
     missing_fly = [u for u in fly if u not in cache][:SITE_MAX_NEW_LINKS]
@@ -697,6 +729,8 @@ def build_site(history, origins, destinations, tp_token, marker, project_id, cha
         "city": city, "region": region_of,
         "links": history["site_links"],
         "extra_urls": extra_urls,
+        "pick_extras": pick_extras,
+        "static_links": pick_extras(SITE_STATIC_URLS, history["site_links"]),
         "link_for": lambda t: history["site_links"].get(fly_url(t)) or with_marker(fly_url(t), marker),
     }
     site_gen.build(history, cfg)
