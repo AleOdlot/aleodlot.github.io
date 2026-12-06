@@ -53,7 +53,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 2739.0
+    "p": 2677.0
    }
   ],
   "WAW-BKK-2027-04": [
@@ -277,7 +277,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 2762.0
+    "p": 2761.0
    }
   ],
   "WAW-DPS-2027-03": [
@@ -403,7 +403,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 3004.0
+    "p": 3029.0
    }
   ],
   "WAW-TYO-2026-12": [
@@ -473,7 +473,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 3144.0
+    "p": 3134.0
    }
   ],
   "WAW-TYO-2027-05": [
@@ -693,7 +693,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 3214.0
+    "p": 3199.0
    }
   ],
   "WAW-MLE-2027-04": [
@@ -1071,7 +1071,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 3403.0
+    "p": 3963.0
    }
   ],
   "WAW-CUN-2027-02": [
@@ -1407,7 +1407,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 130.0
+    "p": 140.0
    }
   ],
   "WAW-MIL-2027-02": [
@@ -1799,7 +1799,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 459.0
+    "p": 457.0
    }
   ],
   "WAW-IST-2026-12": [
@@ -2165,7 +2165,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 3309.0
+    "p": 3308.0
    }
   ],
   "KRK-HKT-2027-01": [
@@ -2987,7 +2987,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 151.0
+    "p": 139.0
    }
   ],
   "KRK-BCN-2027-03": [
@@ -3615,7 +3615,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 1790.0
+    "p": 1480.0
    }
   ],
   "GDN-DXB-2027-03": [
@@ -5359,7 +5359,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 4526.0
+    "p": 4525.0
    }
   ],
   "KTW-MLE-2027-02": [
@@ -6071,7 +6071,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 2313.0
+    "p": 2312.0
    }
   ],
   "POZ-NYC-2027-03": [
@@ -6573,7 +6573,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 2531.0
+    "p": 2530.0
    }
   ],
   "PRG-BKK-2027-02": [
@@ -6601,7 +6601,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 2807.0
+    "p": 2806.0
    }
   ],
   "PRG-BKK-2027-04": [
@@ -7269,7 +7269,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 1266.0
+    "p": 1277.0
    }
   ],
   "PRG-DXB-2027-02": [
@@ -8263,7 +8263,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 887.0
+    "p": 1102.0
    }
   ],
   "PRG-RAK-2026-12": [
@@ -8613,7 +8613,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 4661.0
+    "p": 4660.0
    }
   ],
   "BER-DPS-2027-04": [
@@ -8973,7 +8973,7 @@
    },
    {
     "d": "2026-12-06",
-    "p": 3636.0
+    "p": 3484.0
    }
   ],
   "BER-MLE-2027-03": [
@@ -10415,7 +10415,7 @@
   "WRO-DPS-2027-05": [
    {
     "d": "2026-12-06",
-    "p": 4842.0
+    "p": 4841.0
    }
   ],
   "WRO-TYO-2026-12": [
@@ -10445,7 +10445,7 @@
   "KRK-SGN-2027-02": [
    {
     "d": "2026-12-06",
-    "p": 3154.0
+    "p": 3153.0
    }
   ],
   "KRK-ATH-2027-03": [
@@ -10469,7 +10469,7 @@
   "KTW-CMB-2027-02": [
    {
     "d": "2026-12-06",
-    "p": 2937.0
+    "p": 2936.0
    }
   ],
   "KTW-MIL-2027-03": [
@@ -10608,11 +10608,11 @@
    "link": "/search/WAW2502BKK18031?t=G918035775001803723900002080WAWBGYSHJBKK18053580001805451600001920BKKSHJBGYWAW_c464b2f7274065490bb2a58fb851b957_53179&search_date=01122026&expected_price_uuid=01a233e3-5ed9-8030-6475-be89010dc551&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=8ddh5sj0hc7SUmBG5EYlUQ&expected_price_source=share&expected_price_currency=pln&expected_price=2625"
   },
   "WAW-BKK-2027-03": {
-   "price": 2739,
-   "departure_at": "2027-03-14T09:45:00+01:00",
-   "return_at": "2027-03-22T01:30:00+07:00",
+   "price": 2677,
+   "departure_at": "2027-03-04T19:55:00+01:00",
+   "return_at": "2027-03-18T18:20:00+07:00",
    "transfers": 2,
-   "link": "/search/WAW1403BKK22031?t=CA18050175001805150100001850WAWMXPPKXBKK18056790001805757300001665BKKPEKMXPWAW_765a392c054b4751b1edac4cf24e0a48_55561&search_date=05122026&expected_price_uuid=01a245c9-7abf-8031-24b0-b4b27250dbe8&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=q6E42MhNYf_pNWuEsh5fbw&expected_price_source=share&expected_price_currency=pln&expected_price=2739"
+   "link": "/search/WAW0403BKK18031?t=HU18041901001804329600001965WMIBGYMXPCKGBKK18053940001805469600001620BKKCKGMXPWMI_1220da2fd58b08598b6d133a004158b9_53998&search_date=06122026&expected_price_uuid=01a24d66-13f7-8031-2120-583ff3b39079&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=a8KeLs57ejfHGXxWsebBQA&expected_price_source=share&expected_price_currency=pln&expected_price=2677"
   },
   "WAW-BKK-2027-04": {
    "price": 2830,
@@ -10720,11 +10720,11 @@
    "link": "/search/WAW1401DPS04021?t=MU17999391001800171300003450WAWBCNPVGDPS18017712001801831200001420DPSSINATHWMI_69fec5b4b9a9df975e014a14eb0cb35e_60854&search_date=04122026&expected_price_uuid=01a2409b-fec7-8030-a287-adae063f10cb&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=mdKAzxYw9FQZ4EnF177MMQ&expected_price_source=share&expected_price_currency=pln&expected_price=3012"
   },
   "WAW-DPS-2027-02": {
-   "price": 2762,
+   "price": 2761,
    "departure_at": "2027-02-25T17:45:00+01:00",
    "return_at": "2027-03-18T20:00:00+08:00",
    "transfers": 2,
-   "link": "/search/WAW2502DPS18031?t=TR18035775001803723000002005WMIATHSINDPS18054000001805456400001360DPSSINATHWMI_5368d114146b0075224c8d2dd44b500a_55658&search_date=06122026&expected_price_uuid=01a24b74-1118-8030-e0e1-bd3ffcf52e3b&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=AMTqm7zsnznqStRMEs4xDw&expected_price_source=share&expected_price_currency=pln&expected_price=2762"
+   "link": "/search/WAW2502DPS18031?t=TR18035775001803723000002005WMIATHSINDPS18054000001805456400001360DPSSINATHWMI_5368d114146b0075224c8d2dd44b500a_55658&search_date=06122026&expected_price_uuid=01a24b74-1118-8030-e0e1-bd3ffcf52e3b&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=AMTqm7zsnznqStRMEs4xDw&expected_price_source=share&expected_price_currency=pln&expected_price=2761"
   },
   "WAW-DPS-2027-03": {
    "price": 3196,
@@ -10783,11 +10783,11 @@
    "link": "/search/WAW0904HKT17041?t=CA18072972001807379100001065WAWPEKHKT18079899001808033400001025HKTPEKWAW_e2bee4bc2171e216a502d4be106db7f6_59006&search_date=02122026&expected_price_uuid=01a23455-8247-8030-a38c-855f3867f123&static_fare_key=TY%7CP1%7CH1%7CL1_1_23%7CCH1%7CR0%7CTBC1&itinerary_key=XHOfRnejFIH1_TCPyE8Apg&expected_price_source=share&expected_price_currency=pln&expected_price=2911"
   },
   "WAW-HKT-2027-05": {
-   "price": 3004,
-   "departure_at": "2027-05-03T13:30:00+02:00",
-   "return_at": "2027-05-10T19:25:00+07:00",
+   "price": 3029,
+   "departure_at": "2027-05-02T13:30:00+02:00",
+   "return_at": "2027-05-24T19:25:00+07:00",
    "transfers": 1,
-   "link": "/search/WAW0305HKT10051?t=CA18093510001809441300001205WAWPEKHKT18099771001810020600001025HKTPEKWAW_f1c326eb7df0a650872073dffe60c525_60572&search_date=29112026&expected_price_uuid=01a2293d-657a-8031-2832-bb68f77393d4&static_fare_key=TY%7CP1%7CH1%7CL1_1_23%7CCH1%7CR0%7CTBC1&itinerary_key=KtjNPMSr3vnHJ9BtCffkGg&expected_price_source=share&expected_price_currency=pln&expected_price=3004"
+   "link": "/search/WAW0205HKT24051?t=CA18092646001809354000001190WAWPEKHKT18111867001811230200001025HKTPEKWAW_8896a5b517eecf0df3412ea6b770be1d_61378&search_date=01122026&expected_price_uuid=01a231fc-c372-8031-6ce3-c4a21adfef91&static_fare_key=TY%7CP1%7CH1%7CL1_1_23%7CCH1%7CR0%7CTBC1&itinerary_key=aWUSEo-ZxIsiU65O_a4B5g&expected_price_source=share&expected_price_currency=pln&expected_price=3029"
   },
   "WAW-TYO-2026-12": {
    "price": 2921,
@@ -10818,11 +10818,11 @@
    "link": "/search/WAW1403TYO23031?t=CA18050526001805207100002095WAWPEKHND18058116001805908800002100HNDPEKWAW_a0161f0d4d7b7972fe407952cd9baf85_66059&search_date=03122026&expected_price_uuid=01a23cef-4efb-8031-2831-ae97a9a4847f&static_fare_key=TY%7CP1%7CH1%7CL1_2_0%7CCH1%7CR0%7CTBC1&itinerary_key=motIzXG9hTPLXuZ_E_v1vA&expected_price_source=share&expected_price_currency=pln&expected_price=3274"
   },
   "WAW-TYO-2027-04": {
-   "price": 3144,
+   "price": 3134,
    "departure_at": "2027-04-15T13:30:00+02:00",
    "return_at": "2027-04-28T14:00:00+09:00",
    "transfers": 1,
-   "link": "/search/WAW1504TYO28041?t=CA18077958001807911000001500WAWPEKHND18089208001808983800001470HNDPEKWAW_81fa6314694d7f22bca1dee977bfd390_63792&search_date=04122026&expected_price_uuid=01a2422b-2bbc-8030-6dd1-08ddcf14c870&static_fare_key=TY%7CP0%7CH1%7CL1_1_23%7CCH1%7CR0%7CTBC1&itinerary_key=Xnp5CZv40uhzARlZFVb6NA&expected_price_source=share&expected_price_currency=pln&expected_price=3144"
+   "link": "/search/WAW1504TYO28041?t=CA18077958001807911000001500WAWPEKHND18089208001808983800001470HNDPEKWAW_81fa6314694d7f22bca1dee977bfd390_63211&search_date=06122026&expected_price_uuid=01a24d63-6e99-8030-64ca-516de452d425&static_fare_key=TY%7CP0%7CH1%7CL1_1_23%7CCH1%7CR0%7CTBC1&itinerary_key=Xnp5CZv40uhzARlZFVb6NA&expected_price_source=share&expected_price_currency=pln&expected_price=3134"
   },
   "WAW-TYO-2027-05": {
    "price": 3194,
@@ -10937,11 +10937,11 @@
    "link": "/search/WAW2302MLE06031?t=G918033831001803456600000985WAWSHJMLE18043428001804416900001475MLESHJWAW_ca21c2458f9a26e669f71d2d62c1c777_62880&search_date=05122026&expected_price_uuid=01a245e1-81b9-8030-2d98-851accfbc9c5&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=acWAQs9Hnmm-F9TdjBf5dw&expected_price_source=share&expected_price_currency=pln&expected_price=3100"
   },
   "WAW-MLE-2027-03": {
-   "price": 3214,
-   "departure_at": "2027-03-20T21:35:00+01:00",
-   "return_at": "2027-03-31T14:20:00+05:00",
+   "price": 3199,
+   "departure_at": "2027-03-22T11:45:00+01:00",
+   "return_at": "2027-04-02T11:00:00+05:00",
    "transfers": 1,
-   "link": "/search/WAW2003MLE31031?t=G918055785001805635200000705WAWSHJMLE18065028001806581400001490MLESHJWAW_c2ece1de294093ef1b7ec0058a3b93e1_65112&search_date=01122026&expected_price_uuid=01a23250-7843-8030-e531-57bda9282ee9&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=GZUnBEWIZHubBxXwdNZw7w&expected_price_source=share&expected_price_currency=pln&expected_price=3214"
+   "link": "/search/WAW2203MLE02041?t=G918057159001805789400000985WAWSHJMLE18066636001806697500000745MLESHJWAW_056ab678390164118c9f6094156cba71_64527&search_date=06122026&expected_price_uuid=01a24d64-7087-8031-6f86-de43974ed576&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=4labUonVPzytq2xQsS9jlw&expected_price_source=share&expected_price_currency=pln&expected_price=3199"
   },
   "WAW-MLE-2027-04": {
    "price": 3352,
@@ -11126,11 +11126,11 @@
    "link": "/search/WAW0812CUN23121?t=AM17967387001796811300001570WMICIAFCOMEXCUN17980056601798239000003529CUNMEXMTYMADWAW_ded3ffb9afc9861ebab154b5b2170829_86772&search_date=04122026&expected_price_uuid=01a24035-4e6a-8030-23a5-f8693d60b0f8&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=LXwH1y9TEBtn1SLuoyOTTg&expected_price_source=share&expected_price_currency=pln&expected_price=4307"
   },
   "WAW-CUN-2027-01": {
-   "price": 3403,
-   "departure_at": "2027-01-11T20:50:00+01:00",
-   "return_at": "2027-01-24T10:30:00-05:00",
-   "transfers": 2,
-   "link": "/search/WAW1101CUN24011?t=AC17997006001799793900001915WAWCRLBRUYULCUN18007866001800897300001485CUNYULBRUCRLWAW_5c394fcba7f14c6f9c4b8fa0444c4053_68633&search_date=29112026&expected_price_uuid=01a2294f-96af-8030-e491-d621e2232a0f&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=btgG8Nd3p9L6HMlOi1RENA&expected_price_source=share&expected_price_currency=pln&expected_price=3403"
+   "price": 3963,
+   "departure_at": "2027-01-15T10:40:00+01:00",
+   "return_at": "2027-01-29T19:31:00-05:00",
+   "transfers": 3,
+   "link": "/search/WAW1501CUN29011?t=AM18000096001800133500002425WMIMXPBGYFAOYYZCUN18012510601801358100001424CUNMEXMADWMI_ad6634bab4c83302080f5e3d105d7d0a_80310&search_date=01122026&expected_price_uuid=01a23212-d9a3-8031-2aee-f7e456a38678&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=s7tJ21RYHJ0j1q1VqfLshA&expected_price_source=share&expected_price_currency=pln&expected_price=3963"
   },
   "WAW-CUN-2027-02": {
    "price": 3911,
@@ -11294,11 +11294,11 @@
    "link": "/search/WAW1712MIL25011?t=FR17975373001797544800000125WMIBGY18008673001800874800000125MXPWMI_ab9d16d647274832af7f3ee6db79b0b4_2979&search_date=05122026&expected_price_uuid=01a24829-1ed4-8030-2e59-af3a5cff0407&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=vpPbFti4XFqKSwNxX56yaQ&expected_price_source=share&expected_price_currency=pln&expected_price=147"
   },
   "WAW-MIL-2027-01": {
-   "price": 130,
-   "departure_at": "2027-01-17T09:45:00+01:00",
-   "return_at": "2027-01-21T07:00:00+01:00",
+   "price": 140,
+   "departure_at": "2027-01-15T18:15:00+01:00",
+   "return_at": "2027-01-18T07:00:00+01:00",
    "transfers": 0,
-   "link": "/search/WAW1701MIL21011?t=W418001791001800187200000135WAWMXP18005148001800522600000130MXPWAW_27e294e68ca3af140ce273d5ed295848_2626&search_date=04122026&expected_price_uuid=01a2417c-7d6e-8030-2b4d-f8add8073a1e&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=pNYokiUZILrfL2SJdElRXw&expected_price_source=share&expected_price_currency=pln&expected_price=130"
+   "link": "/search/WAW1501MIL18011?t=W618000369001800045000000135WAWMXP18002556001800263400000130MXPWAW_fbda686f5e3401abfc0a4b7e585ef93a_2812&search_date=06122026&expected_price_uuid=01a24ba5-25b2-8031-28d8-ee807f0721f3&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=JYZJQzyIbz0nF0cqV4RD6Q&expected_price_source=share&expected_price_currency=pln&expected_price=140"
   },
   "WAW-MIL-2027-02": {
    "price": 147,
@@ -11490,11 +11490,11 @@
    "link": "/search/WAW1304ATH20041?t=FR18076368001807649700000155WMIATH18082269001808232600000155ATHWAW_3760322dc3ee6a46ca57e0112b3dd406_9113&search_date=02122026&expected_price_uuid=01a2348a-15c1-8030-a6e6-34be0ca1aea9&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=E54kfVGZw0xeiMFSA4T_9Q&expected_price_source=share&expected_price_currency=pln&expected_price=450"
   },
   "WAW-ATH-2027-05": {
-   "price": 459,
+   "price": 457,
    "departure_at": "2027-05-31T11:15:00+02:00",
    "return_at": "2027-06-07T23:45:00+03:00",
    "transfers": 0,
-   "link": "/search/WAW3105ATH07061?t=W618117621001811775000000155WMIATH18124119001812417900000160ATHWMI_7545acad0000176dbe52d6ccf3e7a22e_9243&search_date=06122026&expected_price_uuid=01a24b92-f131-8030-283f-fbac063b7d48&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=xk0h7w5dgYSkeQ_8xI9JDw&expected_price_source=share&expected_price_currency=pln&expected_price=459"
+   "link": "/search/WAW3105ATH07061?t=W618117621001811775000000155WMIATH18124119001812417900000160ATHWMI_7545acad0000176dbe52d6ccf3e7a22e_9222&search_date=06122026&expected_price_uuid=01a24d4b-b5b5-8031-2f6e-0dbfbc7f32f4&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=xk0h7w5dgYSkeQ_8xI9JDw&expected_price_source=share&expected_price_currency=pln&expected_price=457"
   },
   "WAW-IST-2026-12": {
    "price": 666,
@@ -11651,7 +11651,7 @@
    "link": "/search/KRK2001SGN03021?t=MU18004230001800547200001710KRKBCNPVGKMGSGN18016254001801701600001630SGNASBLGWSTNKRK_cb4926e74e5c8f5d7ebae2d381149a94_75190&search_date=05122026&expected_price_uuid=01a24707-7bf4-8030-6591-413d33161a2d&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=bLazbtwY7pmDLcUlInJtuw&expected_price_source=share&expected_price_currency=pln&expected_price=3706"
   },
   "KRK-SGN-2027-02": {
-   "price": 3154,
+   "price": 3153,
    "departure_at": "2027-02-26T07:05:00+01:00",
    "return_at": "2027-03-01T02:10:00+07:00",
    "transfers": 3,
@@ -11679,11 +11679,11 @@
    "link": "/search/KRK0602DPS27021?t=TR18019248001802113200002720KRKZRHVIESINDPS18037281001803890700003130DPSDELATHBEGKRK_19ac8fa75268b36f8725126f1e01e0e7_76252&search_date=04122026&expected_price_uuid=01a240a9-128c-8031-2750-ab5a6f194e75&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=2Sj8yGa1i8zKuzJTU92Www&expected_price_source=share&expected_price_currency=pln&expected_price=3775"
   },
   "KRK-HKT-2026-12": {
-   "price": 3309,
+   "price": 3308,
    "departure_at": "2026-12-31T12:10:00+01:00",
    "return_at": "2027-01-21T18:20:00+07:00",
    "transfers": 1,
-   "link": "/search/KRK3112HKT21011?t=G917987190001798789800000820KRKSHJHKT18005556001800652800001980HKTSHJKRK_20c6b599c15fa77b36a14925c0622921_66684&search_date=06122026&expected_price_uuid=01a24b2c-9543-8030-e98e-8433ec87dd53&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=n9OhtjlhYdBXXPX5qR0cpg&expected_price_source=share&expected_price_currency=pln&expected_price=3309"
+   "link": "/search/KRK3112HKT21011?t=G917987190001798789800000820KRKSHJHKT18005556001800652800001980HKTSHJKRK_20c6b599c15fa77b36a14925c0622921_66684&search_date=06122026&expected_price_uuid=01a24b2c-9543-8030-e98e-8433ec87dd53&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=n9OhtjlhYdBXXPX5qR0cpg&expected_price_source=share&expected_price_currency=pln&expected_price=3308"
   },
   "KRK-HKT-2027-01": {
    "price": 3014,
@@ -12085,11 +12085,11 @@
    "link": "/search/KRK0901BCN16011?t=FR17994861001799496300000170KRKBCN18000783001800088800000175BCNKRK_daf24a992bba4f8c7adf96119246680c_5547&search_date=05122026&expected_price_uuid=01a2480e-26b3-8030-2a86-c06fd6da2697&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=q82RM_X2iLhVI9blZL91eQ&expected_price_source=share&expected_price_currency=pln&expected_price=273"
   },
   "KRK-BCN-2027-02": {
-   "price": 151,
+   "price": 139,
    "departure_at": "2027-02-25T15:25:00+01:00",
    "return_at": "2027-03-03T09:10:00+01:00",
    "transfers": 0,
-   "link": "/search/KRK2502BCN03031?t=W618035691001803579600000175KRKBCN18040650001804075800000180BCNKRK_a86d9ff8f01ffbeea97ad53fe91cdeb8_3046&search_date=06122026&expected_price_uuid=01a24c53-a2d6-8030-e61b-3d17ae379e5d&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=c6IolXIqTCKtL0KFbDujDA&expected_price_source=share&expected_price_currency=pln&expected_price=151"
+   "link": "/search/KRK2502BCN03031?t=W618035691001803579600000175KRKBCN18040650001804075800000180BCNKRK_a86d9ff8f01ffbeea97ad53fe91cdeb8_2794&search_date=06122026&expected_price_uuid=01a24d55-9b98-8030-6fd9-f8ff5fdb6e2c&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=c6IolXIqTCKtL0KFbDujDA&expected_price_source=share&expected_price_currency=pln&expected_price=139"
   },
   "KRK-BCN-2027-03": {
    "price": 176,
@@ -12390,7 +12390,7 @@
    "departure_at": "2027-05-20T20:05:00+02:00",
    "return_at": "2027-06-03T23:30:00+09:00",
    "transfers": 1,
-   "link": "/search/GDN2005SEL03061?t=SK18108435001810924500000930GDNCPHICN18120654001812102300001035ICNCPHGDN_e8fbdad7a06ff0f8eef6a9157671c0db_62410&search_date=06122026&expected_price_uuid=01a24a76-397d-8030-a174-1a830b1e6998&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=90xt36taI4tTFMTYSoLBdA&expected_price_source=share&expected_price_currency=pln&expected_price=3081"
+   "link": "/search/GDN2005SEL03061?t=SK18108435001810924500000930GDNCPHICN18120654001812102300001035ICNCPHGDN_e8fbdad7a06ff0f8eef6a9157671c0db_62410&search_date=06122026&expected_price_uuid=01a24a76-397d-8030-a174-1a830b1e6998&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=90xt36taI4tTFMTYSoLBdA&expected_price_source=share&expected_price_currency=pln&expected_price=3080"
   },
   "GDN-CMB-2026-12": {
    "price": 4328,
@@ -12813,11 +12813,11 @@
    "link": "/search/WRO1404DPS18041?t=TR18077169001807919700003020WROBUDPVGDPS18080103001808179140003174DPSSINATHWRO_2228dd0104ff951273f6f5d685e77ab1_66258&search_date=02122026&expected_price_uuid=01a2363a-5981-8030-27ec-cce077566c4f&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=UN3ZatbOoTatOK0knTI07Q&expected_price_source=share&expected_price_currency=pln&expected_price=3263"
   },
   "WRO-DPS-2027-05": {
-   "price": 4842,
+   "price": 4841,
    "departure_at": "2027-05-01T19:25:00+02:00",
    "return_at": "2027-05-04T20:50:00+08:00",
    "transfers": 3,
-   "link": "/search/WRO0105DPS04051?t=TR18091995001809435900003580WROLTNATHSINDPS18094638001809550500001805DPSKULISTWAWWRO_8bdd8956542f3e870e7095ef72d5b17d_98083&search_date=06122026&expected_price_uuid=01a2499e-d5fb-8031-26c6-6defe65450b1&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=lHcTx_d7DWweFNA4Cjw8Pw&expected_price_source=share&expected_price_currency=pln&expected_price=4842"
+   "link": "/search/WRO0105DPS04051?t=TR18091995001809435900003580WROLTNATHSINDPS18094638001809550500001805DPSKULISTWAWWRO_8bdd8956542f3e870e7095ef72d5b17d_98083&search_date=06122026&expected_price_uuid=01a2499e-d5fb-8031-26c6-6defe65450b1&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=lHcTx_d7DWweFNA4Cjw8Pw&expected_price_source=share&expected_price_currency=pln&expected_price=4841"
   },
   "WRO-HKT-2026-12": {
    "price": 4598,
@@ -13282,11 +13282,11 @@
    "link": "/search/KTW2801CMB08021?t=G918011739001801273800001395KTWSHJCMB18020544001802126700001475CMBSHJFCOKTW_5d1784789cc0415769606a0d766f5350_56925&search_date=06122026&expected_price_uuid=01a24c82-05d2-8030-e93c-e631833791b4&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=hUgu1tVfrBFbPp39PQi1rg&expected_price_source=share&expected_price_currency=pln&expected_price=2824"
   },
   "KTW-CMB-2027-02": {
-   "price": 2937,
+   "price": 2936,
    "departure_at": "2027-02-01T12:10:00+01:00",
    "return_at": "2027-02-14T14:35:00+05:30",
    "transfers": 1,
-   "link": "/search/KTW0102CMB14021?t=G918014838001801542600000710KTWSHJCMB18026157001802712600001885CMBSHJFCOKTW_b4f5c00767b2d3761f7a1121adff323b_59185&search_date=06122026&expected_price_uuid=01a24c4c-9514-8030-a207-1a7b397a7549&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=xxO304sJ8mEfyI69zqksXg&expected_price_source=share&expected_price_currency=pln&expected_price=2937"
+   "link": "/search/KTW0102CMB14021?t=G918014838001801542600000710KTWSHJCMB18026157001802712600001885CMBSHJFCOKTW_b4f5c00767b2d3761f7a1121adff323b_59185&search_date=06122026&expected_price_uuid=01a24c4c-9514-8030-a207-1a7b397a7549&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=xxO304sJ8mEfyI69zqksXg&expected_price_source=share&expected_price_currency=pln&expected_price=2936"
   },
   "KTW-CMB-2027-03": {
    "price": 3060,
@@ -13296,11 +13296,11 @@
    "link": "/search/KTW0903CMB20031?t=G918046011001804729800001875KTWATHSHJCMB18055533001805650200001885CMBSHJFCOKTW_7f18159bd9fa047a16abd461babf4be5_61717&search_date=03122026&expected_price_uuid=01a23cfa-4259-8030-e75e-d94340c90d4f&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=16YUUSdub_dj1moFbGgrUg&expected_price_source=share&expected_price_currency=pln&expected_price=3060"
   },
   "KTW-MLE-2026-12": {
-   "price": 4526,
+   "price": 4525,
    "departure_at": "2026-12-28T12:10:00+01:00",
    "return_at": "2027-01-07T14:20:00+05:00",
    "transfers": 1,
-   "link": "/search/KTW2812MLE07011?t=G917984598001798531800000960KTWSHJMLE17993316001799407200001500MLESHJKTW_38c9c5de5eb6e38d41efd77a7b7331e5_91214&search_date=06122026&expected_price_uuid=01a24a86-e1e1-8030-e0d4-237e820ac41e&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=qTCGoU6PH7YpBj-uB4eeFA&expected_price_source=share&expected_price_currency=pln&expected_price=4526"
+   "link": "/search/KTW2812MLE07011?t=G917984598001798531800000960KTWSHJMLE17993316001799407200001500MLESHJKTW_38c9c5de5eb6e38d41efd77a7b7331e5_91214&search_date=06122026&expected_price_uuid=01a24a86-e1e1-8030-e0d4-237e820ac41e&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=qTCGoU6PH7YpBj-uB4eeFA&expected_price_source=share&expected_price_currency=pln&expected_price=4525"
   },
   "KTW-MLE-2027-02": {
    "price": 3517,
@@ -13653,11 +13653,11 @@
    "link": "/search/POZ1312ZNZ23121?t=FZ17971428001797231600001360POZBGYDXBZNZ17980053001798114500001940ZNZDXBBGYPOZ_97bd640840e25fbe7c2cfa5a654f7ceb_72267&search_date=06122026&expected_price_uuid=01a2491a-130f-8030-ed11-8b789e1ca947&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=ZWeK-tjZiWW_OB2acjrs7A&expected_price_source=share&expected_price_currency=pln&expected_price=3567"
   },
   "POZ-DXB-2027-02": {
-   "price": 2313,
+   "price": 2312,
    "departure_at": "2027-02-03T08:05:00+01:00",
    "return_at": "2027-02-10T04:25:00+04:00",
    "transfers": 2,
-   "link": "/search/POZ0302DXB10021?t=VF18016419001801707300000910POZSTNSAWDXB18022335001802304300001360DXBSAWCDGWAWPOZ_74bf083accf325152d89a7a99878582a_46608&search_date=06122026&expected_price_uuid=01a24b6e-b5b1-8030-a0c5-150830009724&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=3QdJ4IZO92iHk1Dj5_axSg&expected_price_source=share&expected_price_currency=pln&expected_price=2313"
+   "link": "/search/POZ0302DXB10021?t=VF18016419001801707300000910POZSTNSAWDXB18022335001802304300001360DXBSAWCDGWAWPOZ_74bf083accf325152d89a7a99878582a_46608&search_date=06122026&expected_price_uuid=01a24b6e-b5b1-8030-a0c5-150830009724&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=3QdJ4IZO92iHk1Dj5_axSg&expected_price_source=share&expected_price_currency=pln&expected_price=2312"
   },
   "POZ-NYC-2027-03": {
    "price": 2402,
@@ -13919,11 +13919,11 @@
    "link": "/search/PRG0712BKK22121?t=HU17966484001796741400001190PRGPEKBKK17979003001798005000002105BKKPEKPRG_cd710b02d8fb9fc326e452bd0dbb5918_51540&search_date=01122026&expected_price_uuid=01a2328f-d594-8030-a612-a72275afd707&static_fare_key=TY%7CP1%7CH1%7CL1_1_23%7CCH1%7CR1%7CTBC1&itinerary_key=xbV6gO8Mcdt42qud64GQdA&expected_price_source=share&expected_price_currency=pln&expected_price=2544"
   },
   "PRG-BKK-2027-01": {
-   "price": 2531,
+   "price": 2530,
    "departure_at": "2027-01-21T10:20:00+01:00",
    "return_at": "2027-01-27T14:40:00+07:00",
    "transfers": 1,
-   "link": "/search/PRG2101BKK27011?t=EY18005268001800599700000855PRGAUHBKK18010608001801116900001295BKKAUHPRG_7cec8a8b38f89accd241c6403493c361_51001&search_date=06122026&expected_price_uuid=01a24cbe-600d-8031-620a-20a73eaeb8b1&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=OpRFNJqGimLhFhiFSmSn4Q&expected_price_source=share&expected_price_currency=pln&expected_price=2531"
+   "link": "/search/PRG2101BKK27011?t=EY18005268001800599700000855PRGAUHBKK18010608001801116900001295BKKAUHPRG_7cec8a8b38f89accd241c6403493c361_51001&search_date=06122026&expected_price_uuid=01a24cbe-600d-8031-620a-20a73eaeb8b1&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=OpRFNJqGimLhFhiFSmSn4Q&expected_price_source=share&expected_price_currency=pln&expected_price=2530"
   },
   "PRG-BKK-2027-02": {
    "price": 2732,
@@ -13933,11 +13933,11 @@
    "link": "/search/PRG1902BKK04031?t=MU18030330001803125400001180PRGSAWKULDMK18041880001804281900001925DMKSGNPVGLGWSTNPRG_1f0286007b16eb6ce7724a4b5e9cb281_55065&search_date=06122026&expected_price_uuid=01a24b4b-c930-8031-2337-467289e5b9b1&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=8hQ0luGCFR5JrWi4RNhiWg&expected_price_source=share&expected_price_currency=pln&expected_price=2732"
   },
   "PRG-BKK-2027-03": {
-   "price": 2807,
+   "price": 2806,
    "departure_at": "2027-03-16T12:40:00+01:00",
    "return_at": "2027-03-29T18:25:00+07:00",
    "transfers": 1,
-   "link": "/search/PRG1603BKK29031?t=G918052008001805279100000945PRGSHJBKK18063447001806409500001380BKKSHJPRG_63c92048914fb79bc456acf3e8208f59_56564&search_date=06122026&expected_price_uuid=01a24c47-fa2c-8030-afca-fbb23eef430c&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=Ech4jdsWRt09mKrKRiIMAw&expected_price_source=share&expected_price_currency=pln&expected_price=2807"
+   "link": "/search/PRG1603BKK29031?t=G918052008001805279100000945PRGSHJBKK18063447001806409500001380BKKSHJPRG_63c92048914fb79bc456acf3e8208f59_56564&search_date=06122026&expected_price_uuid=01a24c47-fa2c-8030-afca-fbb23eef430c&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH1%7CR0%7CTBC0&itinerary_key=Ech4jdsWRt09mKrKRiIMAw&expected_price_source=share&expected_price_currency=pln&expected_price=2806"
   },
   "PRG-BKK-2027-04": {
    "price": 2352,
@@ -14283,11 +14283,11 @@
    "link": "/search/PRG0812DXB15121?t=VF17967351001796786100000670PRGSAWDXB17973087001797336300000640DXBSAWPRG_0e0f5111d8ea42aaaeafda3d54f7f7fa_29491&search_date=01122026&expected_price_uuid=01a23101-0024-8030-ace9-d023266d0c7f&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=lLomTKYYYMmBu4uBS0XIFQ&expected_price_source=share&expected_price_currency=pln&expected_price=1457"
   },
   "PRG-DXB-2027-01": {
-   "price": 1266,
-   "departure_at": "2027-01-11T10:30:00+01:00",
-   "return_at": "2027-01-18T03:25:00+04:00",
-   "transfers": 1,
-   "link": "/search/PRG1101DXB18011?t=PC17996634001799720100000765PRGSAWDXB18002427001800264900000550DXBSAWPRG_f4d68868c4847e60e7ff4e335b67663b_25530&search_date=29112026&expected_price_uuid=01a22943-3229-8031-6885-81ad7fc94a77&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=PSZUfw-PLJ_qLQ8D_xb5vQ&expected_price_source=share&expected_price_currency=pln&expected_price=1266"
+   "price": 1277,
+   "departure_at": "2027-01-04T09:10:00+01:00",
+   "return_at": "2027-01-13T19:55:00+04:00",
+   "transfers": 0,
+   "link": "/search/PRG0401DXB13011?t=QS17990538001799087400000380PRGDXB17998701001799884500000420DXBPRG_7a237d44001b57d89d814bd9d5c0c99e_25745&search_date=06122026&expected_price_uuid=01a24c5b-295f-8030-a7d5-8f4d0803ef4c&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=GajBTKDivhCiCKgd-eF0Kg&expected_price_source=share&expected_price_currency=pln&expected_price=1277"
   },
   "PRG-DXB-2027-02": {
    "price": 1112,
@@ -14794,11 +14794,11 @@
    "link": "/search/PRG2504TCI02051?t=W418086451001808733600001535PRGFCOTFS18092409001809418800002905TFNOVDBCNPRG_e79f343e58bffe2b9431d11953bb30c1_24656&search_date=02122026&expected_price_uuid=01a23626-3218-8030-aa29-9e4fa34a3a32&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=QPDZrYbQBXrdv4PP625kpQ&expected_price_source=share&expected_price_currency=pln&expected_price=1214"
   },
   "PRG-TCI-2027-05": {
-   "price": 887,
-   "departure_at": "2027-05-20T09:10:00+02:00",
-   "return_at": "2027-05-30T06:55:00+01:00",
+   "price": 1102,
+   "departure_at": "2027-05-01T12:20:00+02:00",
+   "return_at": "2027-05-05T09:40:00+01:00",
    "transfers": 1,
-   "link": "/search/PRG2005TCI30051?t=FR18108042001810858800000970PRGTSFTFS18116601001811751600001465TFNBCNPRG_ddc66fa7ded479ff07c4303340599a29_17884&search_date=29112026&expected_price_uuid=01a22940-ad0a-8030-6d97-88eae416e0dc&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=qLZvpnDg9GN9wZJV1nVEUA&expected_price_source=share&expected_price_currency=pln&expected_price=887"
+   "link": "/search/PRG0105TCI05051?t=W418091740001809252000001360PRGFCOTFS18095100001809637800002070TFSBIOALCPRG_816fd5bb7476f502d38c540bbd754cda_22208&search_date=06122026&expected_price_uuid=01a24bdc-bbf5-8031-2b21-63f247dc3784&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=QufHIyRi_gi1FvAqBFAIkQ&expected_price_source=share&expected_price_currency=pln&expected_price=1102"
   },
   "PRG-RAK-2026-12": {
    "price": 606,
@@ -14962,11 +14962,11 @@
    "link": "/search/BER2002DPS06031?t=MU18031479001803291000001965BERMXPBGYVIESINDPS18043416001804455000002310DPSSGNPVGLGWLHRBER_a78311c2afd532951a82ebc6f7df2dc8_67824&search_date=02122026&expected_price_uuid=01a2341f-ca5c-8030-a077-c92d936b3065&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=uwam_anFlltrnZqUrO00pQ&expected_price_source=share&expected_price_currency=pln&expected_price=3346"
   },
   "BER-DPS-2027-03": {
-   "price": 4661,
+   "price": 4660,
    "departure_at": "2027-03-22T16:35:00+01:00",
    "return_at": "2027-03-31T20:50:00+08:00",
    "transfers": 3,
-   "link": "/search/BER2203DPS31031?t=TR18057333001805914800002605BERFRAVIESINDPS18065262001806674100002825DPSKULSINATHBER_d01926e9cbec2916b0e530b9f821f72c_93930&search_date=06122026&expected_price_uuid=01a24c2a-d762-8030-a075-5a9ac89334ec&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=n6FrNCceaL3-73lZp2a3Nw&expected_price_source=share&expected_price_currency=pln&expected_price=4661"
+   "link": "/search/BER2203DPS31031?t=TR18057333001805914800002605BERFRAVIESINDPS18065262001806674100002825DPSKULSINATHBER_d01926e9cbec2916b0e530b9f821f72c_93930&search_date=06122026&expected_price_uuid=01a24c2a-d762-8030-a075-5a9ac89334ec&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=n6FrNCceaL3-73lZp2a3Nw&expected_price_source=share&expected_price_currency=pln&expected_price=4660"
   },
   "BER-DPS-2027-04": {
    "price": 3774,
@@ -15151,11 +15151,11 @@
    "link": "/search/BER2501MLE03021?t=EY18008709001800972900001460BERCDGAUHMLE18016473001801695300001040MLEAUHCDGBER_b93c08fb6e96252b9043a94c7f47aa13_66518&search_date=04122026&expected_price_uuid=01a23fe7-374b-8030-6302-8dcee19ec6f1&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=fnxia0EQUgA7qJUXyJLq9g&expected_price_source=share&expected_price_currency=pln&expected_price=3301"
   },
   "BER-MLE-2027-02": {
-   "price": 3636,
-   "departure_at": "2027-02-13T17:05:00+01:00",
-   "return_at": "2027-02-23T17:45:00+05:00",
+   "price": 3484,
+   "departure_at": "2027-02-01T18:15:00+01:00",
+   "return_at": "2027-02-07T09:15:00+05:00",
    "transfers": 2,
-   "link": "/search/BER1302MLE23021?t=6E18025383001802707500002580BERSAWISTBOMMLE18034047001803542100002530MLEBOMISTSAWBER_6c931bdf0aa85fd814e44ded4a30b6ea_73283&search_date=06122026&expected_price_uuid=01a24b15-094e-8030-e2ff-48751e6b1281&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=wGqzyTDB_dfZWyxvghwOhg&expected_price_source=share&expected_price_currency=pln&expected_price=3636"
+   "link": "/search/BER0102MLE07021?t=6E18015057001801670700002510BERSAWISTBOMMLE18019917001802162400003085MLEBOMATHBEGBER_aa877d58b6ffc2320ff395d7882b41ba_70273&search_date=06122026&expected_price_uuid=01a24d74-a1ac-8030-a5c7-bf42f19a90c9&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=4P0bnD0xFs22tuVNKzWfKA&expected_price_source=share&expected_price_currency=pln&expected_price=3484"
   },
   "BER-MLE-2027-03": {
    "price": 3745,
@@ -15793,6 +15793,13 @@
    "return_at": "2027-05-17T06:20:00+01:00",
    "transfers": 1,
    "link": "/search/BER1305RAK17051?t=U218102006001810246200000880BERLINMXPRAK18105348001810592400000840RAKMXPBER_c52e3f32efaadfbdda629a669281ce90_20096&search_date=01122026&expected_price_uuid=01a23102-001f-8040-22f8-156af7694301&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=EiiJKkLxAEUNLLmKrcbWmA&expected_price_source=share&expected_price_currency=pln&expected_price=993"
+  },
+  "GDN-DXB-2027-02": {
+   "price": 1480,
+   "departure_at": "2027-02-01T06:50:00+01:00",
+   "return_at": "2027-02-14T02:45:00+04:00",
+   "transfers": 2,
+   "link": "/search/GDN0102DXB14021?t=PC18014646001801534500000985GDNOTPSAWDXB18025731001802651700001490DXBAYTCPHGDN_7e0aca6d6f7e8b14df19eeab7ed6ad14_29852&search_date=06122026&expected_price_uuid=01a24d64-fe65-8040-a0ca-b9b18fa98cf4&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=Q1F9iPqB9yh0Z7f6-0BxAQ&expected_price_source=share&expected_price_currency=pln&expected_price=1480"
   }
  },
  "site_links": {
@@ -15861,7 +15868,6 @@
   "https://www.aviasales.com/search/BER1212ROM17121": "https://aviasales.tpo.lu/Sn3AXgmT",
   "https://www.aviasales.com/search/BER1301DXB19011": "https://aviasales.tpo.lu/HF9vtceZ",
   "https://www.aviasales.com/search/BER1301ZNZ26011": "https://aviasales.tpo.lu/pay1hTNX",
-  "https://www.aviasales.com/search/BER1302MLE23021": "https://aviasales.tpo.lu/Tg7j42Oe",
   "https://www.aviasales.com/search/BER1302NYC20021": "https://aviasales.tpo.lu/RTKYLJgb",
   "https://www.aviasales.com/search/BER1302PAR17021": "https://aviasales.tpo.lu/olwtNpZ8",
   "https://www.aviasales.com/search/BER1302RAK17021": "https://aviasales.tpo.lu/KzTYbOw9",
@@ -16195,6 +16201,361 @@
   "https://www.aviasales.com/search/POZ2712MLE06011": "https://aviasales.tpo.lu/URAe9aHn",
   "https://www.aviasales.com/search/POZ2712SGN06011": "https://aviasales.tpo.lu/TGU1Ma7T",
   "https://www.aviasales.com/search/POZ2901RAK01021": "https://aviasales.tpo.lu/kG46Zud2",
-  "https://www.aviasales.com/search/POZ3012MAD02011": "https://aviasales.tpo.lu/x2KobFg1"
+  "https://www.aviasales.com/search/POZ3012MAD02011": "https://aviasales.tpo.lu/x2KobFg1",
+  "https://www.aviasales.com/search/BER0102MLE07021": "https://aviasales.tpo.lu/UKAPYiWQ",
+  "https://www.aviasales.com/search/GDN0102DXB14021": "https://aviasales.tpo.lu/LtRaiVGC",
+  "https://www.aviasales.com/search/POZ3112IST02011": "https://aviasales.tpo.lu/j3iIS7dS",
+  "https://www.aviasales.com/search/POZ3112TCI10011": "https://aviasales.tpo.lu/z2LFEFjV",
+  "https://www.aviasales.com/search/PRG0102DXB09021": "https://aviasales.tpo.lu/ChU1AIAS",
+  "https://www.aviasales.com/search/PRG0102PAR04021": "https://aviasales.tpo.lu/mAQNGZFn",
+  "https://www.aviasales.com/search/PRG0103BCN07031": "https://aviasales.tpo.lu/XqD19MXU",
+  "https://www.aviasales.com/search/PRG0103HKT15031": "https://aviasales.tpo.lu/i2Y8d2ql",
+  "https://www.aviasales.com/search/PRG0103SEL31031": "https://aviasales.tpo.lu/UKjlWdBv",
+  "https://www.aviasales.com/search/PRG0104CMB18041": "https://aviasales.tpo.lu/jkD0dPkj",
+  "https://www.aviasales.com/search/PRG0104MAD05041": "https://aviasales.tpo.lu/9JqrpdOE",
+  "https://www.aviasales.com/search/PRG0105ATH07051": "https://aviasales.tpo.lu/cVFhSn4D",
+  "https://www.aviasales.com/search/PRG0105HKT31051": "https://aviasales.tpo.lu/4hiPb2nj",
+  "https://www.aviasales.com/search/PRG0105LIS11051": "https://aviasales.tpo.lu/KgqXPVQJ",
+  "https://www.aviasales.com/search/PRG0105TCI05051": "https://aviasales.tpo.lu/b1Dre3pM",
+  "https://www.aviasales.com/search/PRG0202CMB16021": "https://aviasales.tpo.lu/PQA5Odor",
+  "https://www.aviasales.com/search/PRG0205IST07051": "https://aviasales.tpo.lu/TZ7APYar",
+  "https://www.aviasales.com/search/PRG0302IST12031": "https://aviasales.tpo.lu/OiK1sqOX",
+  "https://www.aviasales.com/search/PRG0302MAD07021": "https://aviasales.tpo.lu/skkizCE7",
+  "https://www.aviasales.com/search/PRG0303DXB17031": "https://aviasales.tpo.lu/otJVOGKu",
+  "https://www.aviasales.com/search/PRG0303HAN31031": "https://aviasales.tpo.lu/oNZ39hvH",
+  "https://www.aviasales.com/search/PRG0303IST16031": "https://aviasales.tpo.lu/KR24Y9rB",
+  "https://www.aviasales.com/search/PRG0303ROM10031": "https://aviasales.tpo.lu/5BxOO8CI",
+  "https://www.aviasales.com/search/PRG0305NYC17051": "https://aviasales.tpo.lu/mVaXJ0qJ",
+  "https://www.aviasales.com/search/PRG0401DXB13011": "https://aviasales.tpo.lu/ddLa26Ku",
+  "https://www.aviasales.com/search/PRG0402ROM11021": "https://aviasales.tpo.lu/rrA7pUXu",
+  "https://www.aviasales.com/search/PRG0405ROM07051": "https://aviasales.tpo.lu/hYa3W1wz",
+  "https://www.aviasales.com/search/PRG0502BCN07021": "https://aviasales.tpo.lu/PfBdIsCH",
+  "https://www.aviasales.com/search/PRG0502DPS26021": "https://aviasales.tpo.lu/7kdcN225",
+  "https://www.aviasales.com/search/PRG0503RAK08031": "https://aviasales.tpo.lu/TIpbkGoL",
+  "https://www.aviasales.com/search/PRG0603TCI11031": "https://aviasales.tpo.lu/r46UQWsN",
+  "https://www.aviasales.com/search/PRG0701IST15011": "https://aviasales.tpo.lu/les5AIRp",
+  "https://www.aviasales.com/search/PRG0701LIS12011": "https://aviasales.tpo.lu/iAnqhuoj",
+  "https://www.aviasales.com/search/PRG0702MIA02031": "https://aviasales.tpo.lu/iyc55VKu",
+  "https://www.aviasales.com/search/PRG0704HKT17041": "https://aviasales.tpo.lu/92hZF3Rd",
+  "https://www.aviasales.com/search/PRG0704NYC14041": "https://aviasales.tpo.lu/313hdukW",
+  "https://www.aviasales.com/search/PRG0712BKK22121": "https://aviasales.tpo.lu/yBzsLoR7",
+  "https://www.aviasales.com/search/PRG0712MIA13121": "https://aviasales.tpo.lu/8mKE1tHg",
+  "https://www.aviasales.com/search/PRG0712SEL17121": "https://aviasales.tpo.lu/SkQxrOV1",
+  "https://www.aviasales.com/search/PRG0801CUN18011": "https://aviasales.tpo.lu/8q9oMNLT",
+  "https://www.aviasales.com/search/PRG0802NYC18021": "https://aviasales.tpo.lu/e2fWw6gd",
+  "https://www.aviasales.com/search/PRG0802SGN22021": "https://aviasales.tpo.lu/l2QjftUX",
+  "https://www.aviasales.com/search/PRG0804TYO15041": "https://aviasales.tpo.lu/ut2IjLfn",
+  "https://www.aviasales.com/search/PRG0812DXB15121": "https://aviasales.tpo.lu/GTemsPj0",
+  "https://www.aviasales.com/search/PRG0812HKT10121": "https://aviasales.tpo.lu/lyZePHfA",
+  "https://www.aviasales.com/search/PRG0901CMB27011": "https://aviasales.tpo.lu/WfnTcmGN",
+  "https://www.aviasales.com/search/PRG0912HAN16121": "https://aviasales.tpo.lu/DAsOc6ko",
+  "https://www.aviasales.com/search/PRG0912NYC06011": "https://aviasales.tpo.lu/bl7N5a7x",
+  "https://www.aviasales.com/search/PRG0912TCI16121": "https://aviasales.tpo.lu/C4WJkIXO",
+  "https://www.aviasales.com/search/PRG0912TYO30121": "https://aviasales.tpo.lu/mvT6vo3t",
+  "https://www.aviasales.com/search/PRG1001SEL20011": "https://aviasales.tpo.lu/8TyunPAY",
+  "https://www.aviasales.com/search/PRG1003MIA24031": "https://aviasales.tpo.lu/qY41Fl6U",
+  "https://www.aviasales.com/search/PRG1004MIL11041": "https://aviasales.tpo.lu/uSE4QGTN",
+  "https://www.aviasales.com/search/PRG1005BKK24051": "https://aviasales.tpo.lu/y0TxpOHw",
+  "https://www.aviasales.com/search/PRG1005MIL15051": "https://aviasales.tpo.lu/yJSvgBQ6",
+  "https://www.aviasales.com/search/PRG1101DPS20011": "https://aviasales.tpo.lu/erkfRkdw",
+  "https://www.aviasales.com/search/PRG1101TCI14011": "https://aviasales.tpo.lu/ZKqmZueR",
+  "https://www.aviasales.com/search/PRG1102LON19021": "https://aviasales.tpo.lu/zEryKadr",
+  "https://www.aviasales.com/search/PRG1105BCN14051": "https://aviasales.tpo.lu/Lc2jzDTN",
+  "https://www.aviasales.com/search/PRG1203MLE21031": "https://aviasales.tpo.lu/NhYxUgwN",
+  "https://www.aviasales.com/search/PRG1204SHJ19041": "https://aviasales.tpo.lu/22j9oZ4m",
+  "https://www.aviasales.com/search/PRG1205LON15051": "https://aviasales.tpo.lu/eUWI8aA3",
+  "https://www.aviasales.com/search/PRG1205SEL23051": "https://aviasales.tpo.lu/FW7vNiS3",
+  "https://www.aviasales.com/search/PRG1212BCN14121": "https://aviasales.tpo.lu/JrKsOqzi",
+  "https://www.aviasales.com/search/PRG1212CMB22121": "https://aviasales.tpo.lu/SLaggFfj",
+  "https://www.aviasales.com/search/PRG1212PAR14121": "https://aviasales.tpo.lu/uBqMYueC",
+  "https://www.aviasales.com/search/PRG1212ROM16121": "https://aviasales.tpo.lu/mj6kZaHm",
+  "https://www.aviasales.com/search/PRG1301MLE20011": "https://aviasales.tpo.lu/nE7dH2RU",
+  "https://www.aviasales.com/search/PRG1304HAN02051": "https://aviasales.tpo.lu/xxMKmMiY",
+  "https://www.aviasales.com/search/PRG1304ROM16041": "https://aviasales.tpo.lu/rWbOnrwQ",
+  "https://www.aviasales.com/search/PRG1312DPS27121": "https://aviasales.tpo.lu/kTiSQb2K",
+  "https://www.aviasales.com/search/PRG1312ZNZ23121": "https://aviasales.tpo.lu/9qlByLDK",
+  "https://www.aviasales.com/search/PRG1401NYC29011": "https://aviasales.tpo.lu/gL6hK3F1",
+  "https://www.aviasales.com/search/PRG1401TYO21011": "https://aviasales.tpo.lu/uxqklkDR",
+  "https://www.aviasales.com/search/PRG1403LIS18031": "https://aviasales.tpo.lu/qpDKREbV",
+  "https://www.aviasales.com/search/PRG1501MIA22011": "https://aviasales.tpo.lu/Anz4sTif",
+  "https://www.aviasales.com/search/PRG1502HKT28021": "https://aviasales.tpo.lu/HeVTCi2o",
+  "https://www.aviasales.com/search/PRG1503DPS24031": "https://aviasales.tpo.lu/sgvApLxh",
+  "https://www.aviasales.com/search/PRG1504MLE23041": "https://aviasales.tpo.lu/LBKDJYJA",
+  "https://www.aviasales.com/search/PRG1512MLE26121": "https://aviasales.tpo.lu/gvSWPpGb",
+  "https://www.aviasales.com/search/PRG1512SGN01011": "https://aviasales.tpo.lu/E8z8BOow",
+  "https://www.aviasales.com/search/PRG1603BKK29031": "https://aviasales.tpo.lu/uaumYhhy",
+  "https://www.aviasales.com/search/PRG1605DPS25051": "https://aviasales.tpo.lu/tLJTpdSs",
+  "https://www.aviasales.com/search/PRG1605MLE30051": "https://aviasales.tpo.lu/Vz9qHQf1",
+  "https://www.aviasales.com/search/PRG1612LIS19121": "https://aviasales.tpo.lu/4yffpB1n",
+  "https://www.aviasales.com/search/PRG1612MAD23121": "https://aviasales.tpo.lu/FL4FpzL1",
+  "https://www.aviasales.com/search/PRG1702LIS22021": "https://aviasales.tpo.lu/BkC7ozdG",
+  "https://www.aviasales.com/search/PRG1703TYO31031": "https://aviasales.tpo.lu/JJjq3QA1",
+  "https://www.aviasales.com/search/PRG1704SGN25041": "https://aviasales.tpo.lu/UcLXkrio",
+  "https://www.aviasales.com/search/PRG1801SGN31011": "https://aviasales.tpo.lu/AnskL3JI",
+  "https://www.aviasales.com/search/PRG1802RAK28021": "https://aviasales.tpo.lu/JC7cEfP9",
+  "https://www.aviasales.com/search/PRG1804BKK02051": "https://aviasales.tpo.lu/9XXjOVpX",
+  "https://www.aviasales.com/search/PRG1804IST21041": "https://aviasales.tpo.lu/eSqGTEvJ",
+  "https://www.aviasales.com/search/PRG1902BKK04031": "https://aviasales.tpo.lu/Z24eufDi",
+  "https://www.aviasales.com/search/PRG1903LON22031": "https://aviasales.tpo.lu/SaQe7FXe",
+  "https://www.aviasales.com/search/PRG1903MAD22031": "https://aviasales.tpo.lu/CTnSVOyW",
+  "https://www.aviasales.com/search/PRG1905PAR26051": "https://aviasales.tpo.lu/1yq8q729",
+  "https://www.aviasales.com/search/PRG2001MAD22011": "https://aviasales.tpo.lu/SRM9vgtc",
+  "https://www.aviasales.com/search/PRG2002HAN09031": "https://aviasales.tpo.lu/TeNpf7pf",
+  "https://www.aviasales.com/search/PRG2002MIL07031": "https://aviasales.tpo.lu/j6rfQ9uS",
+  "https://www.aviasales.com/search/PRG2004PAR27041": "https://aviasales.tpo.lu/rl9kDh5Z",
+  "https://www.aviasales.com/search/PRG2012ATH25121": "https://aviasales.tpo.lu/9ubkgsSL",
+  "https://www.aviasales.com/search/PRG2101BKK27011": "https://aviasales.tpo.lu/Zg2mrxJ6",
+  "https://www.aviasales.com/search/PRG2102CUN07031": "https://aviasales.tpo.lu/BbfIS5QL",
+  "https://www.aviasales.com/search/PRG2102MLE01031": "https://aviasales.tpo.lu/K6XBf7jY",
+  "https://www.aviasales.com/search/PRG2201BCN08021": "https://aviasales.tpo.lu/2nGn1ZnQ",
+  "https://www.aviasales.com/search/PRG2201PAR25011": "https://aviasales.tpo.lu/vnpCnPyK",
+  "https://www.aviasales.com/search/PRG2201ROM24011": "https://aviasales.tpo.lu/Naeos0Os",
+  "https://www.aviasales.com/search/PRG2202TCI28021": "https://aviasales.tpo.lu/O2QtiuGP",
+  "https://www.aviasales.com/search/PRG2204DPS30041": "https://aviasales.tpo.lu/m235eSc2",
+  "https://www.aviasales.com/search/PRG2204RAK27041": "https://aviasales.tpo.lu/udT8Yew6",
+  "https://www.aviasales.com/search/PRG2212MIL06011": "https://aviasales.tpo.lu/ha4FaEvm",
+  "https://www.aviasales.com/search/PRG2301RAK26011": "https://aviasales.tpo.lu/iQkmQFpX",
+  "https://www.aviasales.com/search/PRG2301ZNZ31011": "https://aviasales.tpo.lu/LrBRyy6p",
+  "https://www.aviasales.com/search/PRG2305DXB30051": "https://aviasales.tpo.lu/HblqqRnZ",
+  "https://www.aviasales.com/search/PRG2403MIL27031": "https://aviasales.tpo.lu/u5bPCpaK",
+  "https://www.aviasales.com/search/PRG2412LON31121": "https://aviasales.tpo.lu/5J26YuRO",
+  "https://www.aviasales.com/search/PRG2501HKT18021": "https://aviasales.tpo.lu/qogPxFQd",
+  "https://www.aviasales.com/search/PRG2504TCI02051": "https://aviasales.tpo.lu/i1HGdB01",
+  "https://www.aviasales.com/search/PRG2601ATH29011": "https://aviasales.tpo.lu/BbgDtr9f",
+  "https://www.aviasales.com/search/PRG2601HAN16021": "https://aviasales.tpo.lu/NxHgAJYk",
+  "https://www.aviasales.com/search/PRG2602ATH04031": "https://aviasales.tpo.lu/8F5Vnsbl",
+  "https://www.aviasales.com/search/PRG2602SEL03031": "https://aviasales.tpo.lu/Jquk8oZu",
+  "https://www.aviasales.com/search/PRG2602TYO14031": "https://aviasales.tpo.lu/4BXaH1qT",
+  "https://www.aviasales.com/search/PRG2604LIS02051": "https://aviasales.tpo.lu/i5PXskcv",
+  "https://www.aviasales.com/search/PRG2704BCN02051": "https://aviasales.tpo.lu/5PREEGKO",
+  "https://www.aviasales.com/search/PRG2803CMB10041": "https://aviasales.tpo.lu/yhVVKABe",
+  "https://www.aviasales.com/search/PRG2803NYC24051": "https://aviasales.tpo.lu/WuC2sWxf",
+  "https://www.aviasales.com/search/PRG2805HAN05061": "https://aviasales.tpo.lu/bxtaU7Vm",
+  "https://www.aviasales.com/search/PRG2901LON01021": "https://aviasales.tpo.lu/WXaEGpWk",
+  "https://www.aviasales.com/search/PRG2901MIL02021": "https://aviasales.tpo.lu/7kG338dt",
+  "https://www.aviasales.com/search/PRG2904SEL07051": "https://aviasales.tpo.lu/h8xYY36W",
+  "https://www.aviasales.com/search/PRG3003PAR01041": "https://aviasales.tpo.lu/httYuzvj",
+  "https://www.aviasales.com/search/PRG3012CUN13011": "https://aviasales.tpo.lu/uDtD2d17",
+  "https://www.aviasales.com/search/PRG3112IST12011": "https://aviasales.tpo.lu/XOVJR3bR",
+  "https://www.aviasales.com/search/PRG3112RAK09011": "https://aviasales.tpo.lu/MlTqYgsy",
+  "https://www.aviasales.com/search/WAW0102ATH03021": "https://aviasales.tpo.lu/NlhkPa4U",
+  "https://www.aviasales.com/search/WAW0102ROM04021": "https://aviasales.tpo.lu/qQ9IVQD2",
+  "https://www.aviasales.com/search/WAW0103CUN09031": "https://aviasales.tpo.lu/JxcCXyBp",
+  "https://www.aviasales.com/search/WAW0103LIS08031": "https://aviasales.tpo.lu/n4gzvTLC",
+  "https://www.aviasales.com/search/WAW0103LON05031": "https://aviasales.tpo.lu/Zi322eUm",
+  "https://www.aviasales.com/search/WAW0103ROM04031": "https://aviasales.tpo.lu/NDk7kqSg",
+  "https://www.aviasales.com/search/WAW0103TCI07031": "https://aviasales.tpo.lu/IiiiLXzL",
+  "https://www.aviasales.com/search/WAW0103ZNZ15031": "https://aviasales.tpo.lu/ZfeCXfcZ",
+  "https://www.aviasales.com/search/WAW0104CMB15041": "https://aviasales.tpo.lu/3y5OAJd9",
+  "https://www.aviasales.com/search/WAW0104MLE10041": "https://aviasales.tpo.lu/CoRlFO5j",
+  "https://www.aviasales.com/search/WAW0104PAR03041": "https://aviasales.tpo.lu/tnKwYk5i",
+  "https://www.aviasales.com/search/WAW0105HAN16051": "https://aviasales.tpo.lu/GKsGPiwN",
+  "https://www.aviasales.com/search/WAW0202TCI04021": "https://aviasales.tpo.lu/6JSsXlqc",
+  "https://www.aviasales.com/search/WAW0205HKT24051": "https://aviasales.tpo.lu/vnx4FJ8S",
+  "https://www.aviasales.com/search/WAW0205NYC16051": "https://aviasales.tpo.lu/xVtsVMOV",
+  "https://www.aviasales.com/search/WAW0302NYC06021": "https://aviasales.tpo.lu/ThHvzlrB",
+  "https://www.aviasales.com/search/WAW0302SEL24021": "https://aviasales.tpo.lu/u0oWvN22",
+  "https://www.aviasales.com/search/WAW0303CMB17031": "https://aviasales.tpo.lu/OiFU8Z8V",
+  "https://www.aviasales.com/search/WAW0402MIL10021": "https://aviasales.tpo.lu/7qgZh7qT",
+  "https://www.aviasales.com/search/WAW0403BKK18031": "https://aviasales.tpo.lu/HvKuKHuR",
+  "https://www.aviasales.com/search/WAW0503HKT14031": "https://aviasales.tpo.lu/mvdrapEo",
+  "https://www.aviasales.com/search/WAW0504DPS19041": "https://aviasales.tpo.lu/OxrbdkI0",
+  "https://www.aviasales.com/search/WAW0602CMB21021": "https://aviasales.tpo.lu/lJYLXzfn",
+  "https://www.aviasales.com/search/WAW0604BKK29041": "https://aviasales.tpo.lu/XfTgYhcU",
+  "https://www.aviasales.com/search/WAW0604TCI21041": "https://aviasales.tpo.lu/rB9W3Kf9",
+  "https://www.aviasales.com/search/WAW0701SGN24011": "https://aviasales.tpo.lu/KQIOmXau",
+  "https://www.aviasales.com/search/WAW0702MIA02031": "https://aviasales.tpo.lu/pfVYEGvM",
+  "https://www.aviasales.com/search/WAW0703BCN10031": "https://aviasales.tpo.lu/5YIzbFdS",
+  "https://www.aviasales.com/search/WAW0704ROM21041": "https://aviasales.tpo.lu/tG1WwCbD",
+  "https://www.aviasales.com/search/WAW0712CMB18121": "https://aviasales.tpo.lu/yHOx8sao",
+  "https://www.aviasales.com/search/WAW0712SEL27121": "https://aviasales.tpo.lu/wNHAjfYg",
+  "https://www.aviasales.com/search/WAW0712SHJ10121": "https://aviasales.tpo.lu/md4M8DRM",
+  "https://www.aviasales.com/search/WAW0803DPS18031": "https://aviasales.tpo.lu/wGlZAtzo",
+  "https://www.aviasales.com/search/WAW0803SEL22031": "https://aviasales.tpo.lu/icqPNyG6",
+  "https://www.aviasales.com/search/WAW0804MAD11041": "https://aviasales.tpo.lu/Gq7pOwF2",
+  "https://www.aviasales.com/search/WAW0805MLE17051": "https://aviasales.tpo.lu/62P9mOvE",
+  "https://www.aviasales.com/search/WAW0812BKK11121": "https://aviasales.tpo.lu/fB6hYGY3",
+  "https://www.aviasales.com/search/WAW0812CUN23121": "https://aviasales.tpo.lu/pCEsBaKe",
+  "https://www.aviasales.com/search/WAW0812HKT23121": "https://aviasales.tpo.lu/8aTJyFfV",
+  "https://www.aviasales.com/search/WAW0901BCN11011": "https://aviasales.tpo.lu/4WiOL9Qk",
+  "https://www.aviasales.com/search/WAW0901TCI24011": "https://aviasales.tpo.lu/7mlq7Pri",
+  "https://www.aviasales.com/search/WAW0903HAN30031": "https://aviasales.tpo.lu/umrRPVmW",
+  "https://www.aviasales.com/search/WAW0903NYC16031": "https://aviasales.tpo.lu/tcy9qipW",
+  "https://www.aviasales.com/search/WAW0904HKT17041": "https://aviasales.tpo.lu/p0lziYqh",
+  "https://www.aviasales.com/search/WAW0912RAK16121": "https://aviasales.tpo.lu/QXYs9BEN",
+  "https://www.aviasales.com/search/WAW1004BCN17041": "https://aviasales.tpo.lu/zxiytcke",
+  "https://www.aviasales.com/search/WAW1005LIS13051": "https://aviasales.tpo.lu/QrOwgC8K",
+  "https://www.aviasales.com/search/WAW1012IST18121": "https://aviasales.tpo.lu/okv5pVab",
+  "https://www.aviasales.com/search/WAW1012LIS12121": "https://aviasales.tpo.lu/QEa6W3g3",
+  "https://www.aviasales.com/search/WAW1012TYO16121": "https://aviasales.tpo.lu/0DqiLGy8",
+  "https://www.aviasales.com/search/WAW1101ATH18011": "https://aviasales.tpo.lu/rDY3sb8Y",
+  "https://www.aviasales.com/search/WAW1101HKT10031": "https://aviasales.tpo.lu/qYXZb7da",
+  "https://www.aviasales.com/search/WAW1101LIS18011": "https://aviasales.tpo.lu/UVuLo0Tr",
+  "https://www.aviasales.com/search/WAW1101PAR18011": "https://aviasales.tpo.lu/hUgXIQMO",
+  "https://www.aviasales.com/search/WAW1103SGN01041": "https://aviasales.tpo.lu/wcXGKQDz",
+  "https://www.aviasales.com/search/WAW1104SGN27041": "https://aviasales.tpo.lu/xN4e8xCq",
+  "https://www.aviasales.com/search/WAW1105LON16051": "https://aviasales.tpo.lu/2nz4sCMf",
+  "https://www.aviasales.com/search/WAW1201ROM15011": "https://aviasales.tpo.lu/ssqnr4jN",
+  "https://www.aviasales.com/search/WAW1202HAN26021": "https://aviasales.tpo.lu/aBClsyTp",
+  "https://www.aviasales.com/search/WAW1204LON18041": "https://aviasales.tpo.lu/Ao6FOX2j",
+  "https://www.aviasales.com/search/WAW1204MIL14041": "https://aviasales.tpo.lu/f7iuNTkb",
+  "https://www.aviasales.com/search/WAW1212ZNZ19121": "https://aviasales.tpo.lu/f3Trp5ox",
+  "https://www.aviasales.com/search/WAW1302LON20021": "https://aviasales.tpo.lu/t7jTef1Q",
+  "https://www.aviasales.com/search/WAW1302RAK20021": "https://aviasales.tpo.lu/uf0vEJ4d",
+  "https://www.aviasales.com/search/WAW1303MIA24031": "https://aviasales.tpo.lu/gfypngvW",
+  "https://www.aviasales.com/search/WAW1303PAR20031": "https://aviasales.tpo.lu/AajToRsZ",
+  "https://www.aviasales.com/search/WAW1304ATH20041": "https://aviasales.tpo.lu/NOV9Mfy4",
+  "https://www.aviasales.com/search/WAW1304NYC27041": "https://aviasales.tpo.lu/yooZvfbR",
+  "https://www.aviasales.com/search/WAW1312DPS25121": "https://aviasales.tpo.lu/BrLfDQkC",
+  "https://www.aviasales.com/search/WAW1312MIA22011": "https://aviasales.tpo.lu/j2dbRjmg",
+  "https://www.aviasales.com/search/WAW1312MLE23121": "https://aviasales.tpo.lu/2UUmuJki",
+  "https://www.aviasales.com/search/WAW1312SGN27121": "https://aviasales.tpo.lu/k2CVgBX8",
+  "https://www.aviasales.com/search/WAW1312TCI15121": "https://aviasales.tpo.lu/vVRwAT2h",
+  "https://www.aviasales.com/search/WAW1401DPS04021": "https://aviasales.tpo.lu/JARbBp8g",
+  "https://www.aviasales.com/search/WAW1401IST19011": "https://aviasales.tpo.lu/LxXmYwve",
+  "https://www.aviasales.com/search/WAW1401NYC26011": "https://aviasales.tpo.lu/GYB3k37L",
+  "https://www.aviasales.com/search/WAW1402HKT23021": "https://aviasales.tpo.lu/JlLetpVW",
+  "https://www.aviasales.com/search/WAW1403TYO23031": "https://aviasales.tpo.lu/ldzItdmY",
+  "https://www.aviasales.com/search/WAW1404LIS21041": "https://aviasales.tpo.lu/npfm2dOd",
+  "https://www.aviasales.com/search/WAW1404MIA05051": "https://aviasales.tpo.lu/HGaB8Oe0",
+  "https://www.aviasales.com/search/WAW1405DPS30051": "https://aviasales.tpo.lu/0DkEdETO",
+  "https://www.aviasales.com/search/WAW1405TCI22051": "https://aviasales.tpo.lu/UmWKSvBL",
+  "https://www.aviasales.com/search/WAW1412ATH17121": "https://aviasales.tpo.lu/fWZ7Ayod",
+  "https://www.aviasales.com/search/WAW1412LON13011": "https://aviasales.tpo.lu/Gl7jyjrK",
+  "https://www.aviasales.com/search/WAW1501CUN29011": "https://aviasales.tpo.lu/2H3aXK42",
+  "https://www.aviasales.com/search/WAW1501MAD01021": "https://aviasales.tpo.lu/cfroeShE",
+  "https://www.aviasales.com/search/WAW1501MIL18011": "https://aviasales.tpo.lu/24h74Zge",
+  "https://www.aviasales.com/search/WAW1502SGN01031": "https://aviasales.tpo.lu/GQlmMGc6",
+  "https://www.aviasales.com/search/WAW1502ZNZ23021": "https://aviasales.tpo.lu/l9ddpAD0",
+  "https://www.aviasales.com/search/WAW1503ATH22031": "https://aviasales.tpo.lu/irKODLqn",
+  "https://www.aviasales.com/search/WAW1503IST18031": "https://aviasales.tpo.lu/eYGMHsi5",
+  "https://www.aviasales.com/search/WAW1503MIL23031": "https://aviasales.tpo.lu/qFuYUw5O",
+  "https://www.aviasales.com/search/WAW1503RAK22031": "https://aviasales.tpo.lu/sL5JlP7o",
+  "https://www.aviasales.com/search/WAW1504TYO28041": "https://aviasales.tpo.lu/AdDzbltk",
+  "https://www.aviasales.com/search/WAW1602IST20021": "https://aviasales.tpo.lu/YjJ72sbv",
+  "https://www.aviasales.com/search/WAW1612HAN06011": "https://aviasales.tpo.lu/9FmKnsLe",
+  "https://www.aviasales.com/search/WAW1612ROM22121": "https://aviasales.tpo.lu/5AOsz5BQ",
+  "https://www.aviasales.com/search/WAW1702TYO28021": "https://aviasales.tpo.lu/b6rBu9au",
+  "https://www.aviasales.com/search/WAW1703MAD26031": "https://aviasales.tpo.lu/MtdUD7ON",
+  "https://www.aviasales.com/search/WAW1705MAD26051": "https://aviasales.tpo.lu/nhYQKBuB",
+  "https://www.aviasales.com/search/WAW1712MIL25011": "https://aviasales.tpo.lu/X7HbBxwy",
+  "https://www.aviasales.com/search/WAW1712PAR31121": "https://aviasales.tpo.lu/ks49qCkq",
+  "https://www.aviasales.com/search/WAW1801HAN31011": "https://aviasales.tpo.lu/bvJofNnT",
+  "https://www.aviasales.com/search/WAW1801MIA23021": "https://aviasales.tpo.lu/m7NYWoT4",
+  "https://www.aviasales.com/search/WAW1801MLE27011": "https://aviasales.tpo.lu/rcG69gs3",
+  "https://www.aviasales.com/search/WAW1801SEL26011": "https://aviasales.tpo.lu/ne7oTKI7",
+  "https://www.aviasales.com/search/WAW1801TYO25011": "https://aviasales.tpo.lu/GSqjosks",
+  "https://www.aviasales.com/search/WAW1804HAN01051": "https://aviasales.tpo.lu/V3z0cfYG",
+  "https://www.aviasales.com/search/WAW1805PAR20051": "https://aviasales.tpo.lu/Hd8CXfEs",
+  "https://www.aviasales.com/search/WAW1902MAD23021": "https://aviasales.tpo.lu/5wQqibz4",
+  "https://www.aviasales.com/search/WAW1903SHJ25031": "https://aviasales.tpo.lu/l6gV07OO",
+  "https://www.aviasales.com/search/WAW1904SEL26041": "https://aviasales.tpo.lu/ssFSgxrq",
+  "https://www.aviasales.com/search/WAW1905ROM02061": "https://aviasales.tpo.lu/YYzklV6i",
+  "https://www.aviasales.com/search/WAW1905TYO02061": "https://aviasales.tpo.lu/4oMB5VeY",
+  "https://www.aviasales.com/search/WAW2001RAK27011": "https://aviasales.tpo.lu/9noSAQ7o",
+  "https://www.aviasales.com/search/WAW2001SHJ26011": "https://aviasales.tpo.lu/wGQICajj",
+  "https://www.aviasales.com/search/WAW2002PAR27021": "https://aviasales.tpo.lu/Q8m7Qu6I",
+  "https://www.aviasales.com/search/WAW2005SEL03061": "https://aviasales.tpo.lu/AQ6t5IVd",
+  "https://www.aviasales.com/search/WAW2102BCN01031": "https://aviasales.tpo.lu/z9FzxYvm",
+  "https://www.aviasales.com/search/WAW2102DXB25021": "https://aviasales.tpo.lu/rpuSSoHJ",
+  "https://www.aviasales.com/search/WAW2112BCN27121": "https://aviasales.tpo.lu/kOqDfWEe",
+  "https://www.aviasales.com/search/WAW2112MAD28121": "https://aviasales.tpo.lu/N98NSnGw",
+  "https://www.aviasales.com/search/WAW2202LIS01031": "https://aviasales.tpo.lu/ckroyimd",
+  "https://www.aviasales.com/search/WAW2203MLE02041": "https://aviasales.tpo.lu/ykI4eHNr",
+  "https://www.aviasales.com/search/WAW2205ZNZ05061": "https://aviasales.tpo.lu/LPc5esbb",
+  "https://www.aviasales.com/search/WAW2301CMB03021": "https://aviasales.tpo.lu/szr7vLkh",
+  "https://www.aviasales.com/search/WAW2302MLE06031": "https://aviasales.tpo.lu/C2tfsnJy",
+  "https://www.aviasales.com/search/WAW2304DXB26041": "https://aviasales.tpo.lu/1tWbMYLr",
+  "https://www.aviasales.com/search/WAW2405CMB04061": "https://aviasales.tpo.lu/oL1bIHvv",
+  "https://www.aviasales.com/search/WAW2405CUN04061": "https://aviasales.tpo.lu/RZwphznP",
+  "https://www.aviasales.com/search/WAW2501BKK15021": "https://aviasales.tpo.lu/lDygAa8R",
+  "https://www.aviasales.com/search/WAW2501LON28011": "https://aviasales.tpo.lu/itZuQPB8",
+  "https://www.aviasales.com/search/WAW2501ZNZ01021": "https://aviasales.tpo.lu/QyMlZKKj",
+  "https://www.aviasales.com/search/WAW2502BKK18031": "https://aviasales.tpo.lu/9ssqk9iZ",
+  "https://www.aviasales.com/search/WAW2502DPS18031": "https://aviasales.tpo.lu/7Z7mov4n",
+  "https://www.aviasales.com/search/WAW2505BCN02061": "https://aviasales.tpo.lu/p7AGG9tD",
+  "https://www.aviasales.com/search/WAW2512NYC20011": "https://aviasales.tpo.lu/ptc1sCjy",
+  "https://www.aviasales.com/search/WAW2604IST28041": "https://aviasales.tpo.lu/hgvSq4lV",
+  "https://www.aviasales.com/search/WAW2702CUN12031": "https://aviasales.tpo.lu/8TRfRk2S",
+  "https://www.aviasales.com/search/WAW2705SHJ01061": "https://aviasales.tpo.lu/k8a5v4Xt",
+  "https://www.aviasales.com/search/WAW2904CUN10051": "https://aviasales.tpo.lu/WFgqwqL8",
+  "https://www.aviasales.com/search/WAW2905BKK25061": "https://aviasales.tpo.lu/WudBHztS",
+  "https://www.aviasales.com/search/WAW2905IST15061": "https://aviasales.tpo.lu/xDb6Tq5Q",
+  "https://www.aviasales.com/search/WAW3005MIA06061": "https://aviasales.tpo.lu/GUCW6dkq",
+  "https://www.aviasales.com/search/WAW3005MIL01061": "https://aviasales.tpo.lu/pXTBOLS9",
+  "https://www.aviasales.com/search/WAW3105ATH07061": "https://aviasales.tpo.lu/HxvNcHjC",
+  "https://www.aviasales.com/search/WRO0102BCN04021": "https://aviasales.tpo.lu/mIJJeXCz",
+  "https://www.aviasales.com/search/WRO0102HKT05021": "https://aviasales.tpo.lu/vlNRLf6A",
+  "https://www.aviasales.com/search/WRO0102IST04021": "https://aviasales.tpo.lu/kxyft77C",
+  "https://www.aviasales.com/search/WRO0102LON07021": "https://aviasales.tpo.lu/ckaiKUul",
+  "https://www.aviasales.com/search/WRO0102PAR07021": "https://aviasales.tpo.lu/ynpwq6U3",
+  "https://www.aviasales.com/search/WRO0105DPS04051": "https://aviasales.tpo.lu/QOP7zAGj",
+  "https://www.aviasales.com/search/WRO0302DPS12021": "https://aviasales.tpo.lu/ExbrYt2W",
+  "https://www.aviasales.com/search/WRO0303LIS06031": "https://aviasales.tpo.lu/QsXfpKJk",
+  "https://www.aviasales.com/search/WRO0304IST14041": "https://aviasales.tpo.lu/GgJdr8cu",
+  "https://www.aviasales.com/search/WRO0305NYC09051": "https://aviasales.tpo.lu/owVMBtPC",
+  "https://www.aviasales.com/search/WRO0603DXB14031": "https://aviasales.tpo.lu/9Ec0YPLa",
+  "https://www.aviasales.com/search/WRO0801BCN11011": "https://aviasales.tpo.lu/CqtfJA7n",
+  "https://www.aviasales.com/search/WRO0802MIL12021": "https://aviasales.tpo.lu/BrKrvx58",
+  "https://www.aviasales.com/search/WRO0802ZNZ21021": "https://aviasales.tpo.lu/RGWxAOuG",
+  "https://www.aviasales.com/search/WRO0803SEL20031": "https://aviasales.tpo.lu/pk8SQdoa",
+  "https://www.aviasales.com/search/WRO1004PAR12041": "https://aviasales.tpo.lu/eYeWQ183",
+  "https://www.aviasales.com/search/WRO1005BCN12051": "https://aviasales.tpo.lu/QICIIOmg",
+  "https://www.aviasales.com/search/WRO1012NYC20121": "https://aviasales.tpo.lu/7cT5Ekbw",
+  "https://www.aviasales.com/search/WRO1012ZNZ20121": "https://aviasales.tpo.lu/mRwia2gG",
+  "https://www.aviasales.com/search/WRO1101DXB13011": "https://aviasales.tpo.lu/Uet6k4D7",
+  "https://www.aviasales.com/search/WRO1112RAK20121": "https://aviasales.tpo.lu/mJqpk7P6",
+  "https://www.aviasales.com/search/WRO1201DPS05021": "https://aviasales.tpo.lu/oIW83qUm",
+  "https://www.aviasales.com/search/WRO1301MLE20011": "https://aviasales.tpo.lu/r2QvgW3O",
+  "https://www.aviasales.com/search/WRO1304BCN15041": "https://aviasales.tpo.lu/RZzkuzf2",
+  "https://www.aviasales.com/search/WRO1312PAR14121": "https://aviasales.tpo.lu/RXcMQHVi",
+  "https://www.aviasales.com/search/WRO1403ATH17031": "https://aviasales.tpo.lu/Xhv1I4cP",
+  "https://www.aviasales.com/search/WRO1404DPS18041": "https://aviasales.tpo.lu/CKGhHpA9",
+  "https://www.aviasales.com/search/WRO1405IST20051": "https://aviasales.tpo.lu/qesiLsCV",
+  "https://www.aviasales.com/search/WRO1405ROM17051": "https://aviasales.tpo.lu/9g9rwYPj",
+  "https://www.aviasales.com/search/WRO1501IST17011": "https://aviasales.tpo.lu/ozHnA58P",
+  "https://www.aviasales.com/search/WRO1501MIA22011": "https://aviasales.tpo.lu/odfrrWYo",
+  "https://www.aviasales.com/search/WRO1505LON17051": "https://aviasales.tpo.lu/SBaa6Xuh",
+  "https://www.aviasales.com/search/WRO1512HKT11011": "https://aviasales.tpo.lu/bObcKAK5",
+  "https://www.aviasales.com/search/WRO1612ATH20121": "https://aviasales.tpo.lu/UJAqKeHr",
+  "https://www.aviasales.com/search/WRO1812MIL21121": "https://aviasales.tpo.lu/rUqm5ltj",
+  "https://www.aviasales.com/search/WRO1812ROM21121": "https://aviasales.tpo.lu/XmpWQrmb",
+  "https://www.aviasales.com/search/WRO1901MAD19011": "https://aviasales.tpo.lu/TlSe5ABA",
+  "https://www.aviasales.com/search/WRO1901NYC26011": "https://aviasales.tpo.lu/FBH9p8Yf",
+  "https://www.aviasales.com/search/WRO1902MAD19021": "https://aviasales.tpo.lu/rCEQunP5",
+  "https://www.aviasales.com/search/WRO1903MIL21031": "https://aviasales.tpo.lu/OZulh6Eo",
+  "https://www.aviasales.com/search/WRO1912LIS30121": "https://aviasales.tpo.lu/BRWqKafa",
+  "https://www.aviasales.com/search/WRO2001HKT31011": "https://aviasales.tpo.lu/0BQxil5g",
+  "https://www.aviasales.com/search/WRO2012MIA26121": "https://aviasales.tpo.lu/rHlTF4RF",
+  "https://www.aviasales.com/search/WRO2112BCN25121": "https://aviasales.tpo.lu/hVDROBFA",
+  "https://www.aviasales.com/search/WRO2305ATH26051": "https://aviasales.tpo.lu/4AX90HL0",
+  "https://www.aviasales.com/search/WRO2403MAD07041": "https://aviasales.tpo.lu/L331tIEk",
+  "https://www.aviasales.com/search/WRO2412DXB12011": "https://aviasales.tpo.lu/8H2l73vd",
+  "https://www.aviasales.com/search/WRO2412IST28121": "https://aviasales.tpo.lu/5xcuGlfm",
+  "https://www.aviasales.com/search/WRO2412LON27121": "https://aviasales.tpo.lu/23A3luaa",
+  "https://www.aviasales.com/search/WRO2501ZNZ31011": "https://aviasales.tpo.lu/HpoOMVWL",
+  "https://www.aviasales.com/search/WRO2512TYO27121": "https://aviasales.tpo.lu/9EDjWFJP",
+  "https://www.aviasales.com/search/WRO2704MIL28041": "https://aviasales.tpo.lu/DByc5i44",
+  "https://www.aviasales.com/search/WRO2802MLE11031": "https://aviasales.tpo.lu/3yVBxhU2",
+  "https://www.aviasales.com/search/WRO2805MAD31051": "https://aviasales.tpo.lu/8ZV2BZOJ",
+  "https://www.aviasales.com/search/WRO2901BKK01021": "https://aviasales.tpo.lu/bTKWWd6n",
+  "https://www.aviasales.com/search/WRO2901CUN01021": "https://aviasales.tpo.lu/d2T1BPX6",
+  "https://www.aviasales.com/search/WRO2901LIS01021": "https://aviasales.tpo.lu/KKeNPIUx",
+  "https://www.aviasales.com/search/WRO2901LON01021": "https://aviasales.tpo.lu/5mTvGE58",
+  "https://www.aviasales.com/search/WRO2901MIL01021": "https://aviasales.tpo.lu/5uOudtBb",
+  "https://www.aviasales.com/search/WRO2901ROM01021": "https://aviasales.tpo.lu/4ERdixsE",
+  "https://www.aviasales.com/search/WRO2901TCI01021": "https://aviasales.tpo.lu/tXW7cRYm",
+  "https://www.aviasales.com/search/WRO2904NYC04051": "https://aviasales.tpo.lu/tHlCAATQ",
+  "https://www.aviasales.com/search/WRO3101PAR07021": "https://aviasales.tpo.lu/eKTr3dki",
+  "https://www.aviasales.com/search/WRO3112TCI10011": "https://aviasales.tpo.lu/aBV3uDmu",
+  "https://getrentacar.com/": "https://getrentacar.tpo.lu/sR6ilY0D",
+  "https://gettransfer.com/": "https://gettransfer.tpo.lu/S2BacE3H",
+  "https://kiwitaxi.com/": "https://kiwitaxi.tpo.lu/rqFzWpBX",
+  "https://localrent.com/": "https://localrent.tpo.lu/BpkfQhOV",
+  "https://radicalstorage.com/": "https://radicalstorage.tpo.lu/WxGlx6fq",
+  "https://saily.com/": "https://saily.tpo.lu/Yp9UWKhH",
+  "https://wegotrip.com/": "https://wegotrip.tpo.lu/UXirKFL8",
+  "https://www.airalo.com/": "https://airalo.tpo.lu/5fJCxGdE",
+  "https://www.airhelp.com/pl/": "https://airhelp.tpo.lu/kjP43gQH"
  }
 }
