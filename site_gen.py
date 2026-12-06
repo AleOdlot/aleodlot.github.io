@@ -58,12 +58,13 @@ MONTHS_NOM = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lip
 
 
 def slug(text):
-    t = unicodedata.normalize("NFKD", text.replace("ł", "l").replace("Ł", "L"))
-    t = "".join(c for c in t if not unicodedata.combining(c)).lower()
+    """Adres strony tylko z małych liter a-z, cyfr i myślników."""
+    t = str(text).replace("ł", "l").replace("Ł", "L").replace("ß", "ss").replace("đ", "d").replace("Đ", "D").replace("ı", "i")
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii").lower()
     out = "".join(c if c.isalnum() else "-" for c in t)
     while "--" in out:
         out = out.replace("--", "-")
-    return out.strip("-")
+    return out.strip("-") or "x"
 
 
 def esc(s):
@@ -268,8 +269,19 @@ def build(history, cfg):
     def frm_of(o):
         return FROM_PHRASE.get(o, "z " + city(o))
 
+    used_slugs = {}
+
+    def dest_slug(o, d):
+        key = (o, d)
+        if key not in used_slugs:
+            base = slug(city(d))
+            if base == "x" or any(v == base for (oo, _), v in used_slugs.items() if oo == o):
+                base = f"{base}-{d.lower()}" if base != "x" else d.lower()
+            used_slugs[key] = base
+        return used_slugs[key]
+
     def route_path(o, d):
-        return f"{slug(frm_of(o))}/{slug(city(d))}/index.html"
+        return f"{slug(frm_of(o))}/{dest_slug(o, d)}/index.html"
 
     def route_title(o, d):
         to = TO_PHRASE.get(d)
@@ -346,7 +358,7 @@ gdy cena spada o 30% lub więcej.</p>"""
         for r in region_order:
             if r in groups:
                 sections += (f'<h2 id="{slug(r)}">{region_name.get(r, r)}</h2><div class="grid">'
-                             + "".join(route_card(cfg, o, d, t, link_for(t), href=f"{slug(city(d))}/")
+                             + "".join(route_card(cfg, o, d, t, link_for(t), href=f"{dest_slug(o, d)}/")
                                        for d, t in groups[r]) + "</div><br>")
         body = f"""<div class="hero"><div class="wrap"><h1>Tanie loty {esc(frm)}</h1>
 <p>{len(items)} kierunków · najtańszy od {pln(items[0][1]['price'])}</p></div></div>

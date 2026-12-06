@@ -162,18 +162,25 @@ def with_marker(url, marker):
     return f"{url}{sep}marker={marker}"
 
 
-def partner_links(token, project_id, marker, urls, strict=False):
+def partner_links(token, project_id, marker, urls, strict=False, failed_domains=None):
     """Zamienia zwykle linki na partnerskie (po 10 na zapytanie).
     strict=False: gdy się nie uda, dokleja marker (działa dla Aviasales).
-    strict=True: zwraca tylko linki, które udało się zamienić (dla innych marek)."""
+    strict=True: zwraca tylko linki, które udało się zamienić (dla innych marek).
+    failed_domains: zbiór domen bez podłączonego programu - pomijamy je."""
     result = {} if strict else {u: with_marker(u, marker) for u in urls}
-    for i in range(0, len(urls), 10):
-        chunk = urls[i:i + 10]
+    failed = failed_domains if failed_domains is not None else set()
+    todo = [u for u in urls if urllib.parse.urlparse(u).netloc not in failed]
+    i = 0
+    while i < len(todo):
+        chunk = [u for u in todo[i:i + 10] if urllib.parse.urlparse(u).netloc not in failed]
+        i += 10
+        if not chunk:
+            continue
         payload = {
             "trs": int(project_id),
             "marker": int(marker),
             "shorten": True,
-            "links": [{"url": u, "sub_id": "telegram_bot"} for u in chunk],
+            "links": [{"url": u, "sub_id": "aleodlot"} for u in chunk],
         }
         try:
             resp = http_json(LINKS_URL, payload, {"X-Access-Token": token})
@@ -182,9 +189,13 @@ def partner_links(token, project_id, marker, urls, strict=False):
                 if item.get("code") == "success" and item.get("partner_url"):
                     result[u] = item["partner_url"]
                 else:
-                    print(f"  [link] {u[:50]}...: {item.get('message')}")
+                    dom = urllib.parse.urlparse(u).netloc
+                    if dom not in failed:
+                        failed.add(dom)
+                        print(f"  [link] {dom}: {item.get('message')} - pomijam tę markę")
         except Exception as e:  # noqa: BLE001
             print(f"  [link] API linków niedostępne ({e})")
+            break
     return result
 
 
@@ -734,10 +745,17 @@ def build_site(history, lists, origins, tp_token, marker, project_id, chat_id):
     cache = history.get("site_links", {})
     missing_fly = [u for u in order if u not in cache][:SITE_MAX_NEW_LINKS]
     missing_ext = [u for u in sorted(extras) if u not in cache][:max(100, SITE_MAX_NEW_LINKS - len(missing_fly))]
+    # marki bez podłączonego programu sprawdzamy ponownie raz na dobę
+    today_s = date.today().isoformat()
+    fails = {d for d, day in history.get("link_fail", {}).items() if day == today_s}
+    missing_ext = [u for u in missing_ext if urllib.parse.urlparse(u).netloc not in fails]
     if missing_fly:
-        cache.update(partner_links(tp_token, site_project, marker, missing_fly, strict=True))
+        cache.update(partner_links(tp_token, site_project, marker, missing_fly, strict=True, failed_domains=set()))
     if missing_ext:
-        cache.update(partner_links(tp_token, site_project, marker, missing_ext, strict=True))
+        new_fails = set(fails)
+        cache.update(partner_links(tp_token, site_project, marker, missing_ext, strict=True, failed_domains=new_fails))
+        fails |= new_fails
+    history["link_fail"] = {d: today_s for d in fails}
     used = set(order) | extras
     history["site_links"] = {u: v for u, v in cache.items() if u in used}
 
