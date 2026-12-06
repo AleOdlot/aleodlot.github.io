@@ -17,6 +17,7 @@ Uruchomienie:
 """
 
 import gzip
+import re
 import json
 import os
 import statistics
@@ -157,10 +158,11 @@ def with_marker(url, marker):
     return f"{url}{sep}marker={marker}"
 
 
-def partner_links(token, project_id, marker, urls):
-    """Zamienia zwykle linki Aviasales na partnerskie (po 10 na zapytanie).
-    Jesli API zawiedzie, dokleja marker recznie."""
-    result = {u: with_marker(u, marker) for u in urls}
+def partner_links(token, project_id, marker, urls, strict=False):
+    """Zamienia zwykle linki na partnerskie (po 10 na zapytanie).
+    strict=False: gdy się nie uda, dokleja marker (działa dla Aviasales).
+    strict=True: zwraca tylko linki, które udało się zamienić (dla innych marek)."""
+    result = {} if strict else {u: with_marker(u, marker) for u in urls}
     for i in range(0, len(urls), 10):
         chunk = urls[i:i + 10]
         payload = {
@@ -171,13 +173,14 @@ def partner_links(token, project_id, marker, urls):
         }
         try:
             resp = http_json(LINKS_URL, payload, {"X-Access-Token": token})
-            for item in resp.get("result", {}).get("links", []):
+            items = resp.get("result", {}).get("links", [])
+            for u, item in zip(chunk, items):
                 if item.get("code") == "success" and item.get("partner_url"):
-                    result[item["url"]] = item["partner_url"]
+                    result[u] = item["partner_url"]
                 else:
-                    print(f"  [link] nie udało się: {item.get('message')}")
+                    print(f"  [link] {u[:50]}...: {item.get('message')}")
         except Exception as e:  # noqa: BLE001
-            print(f"  [link] API linków niedostępne ({e}), używam markera w linku")
+            print(f"  [link] API linków niedostępne ({e})")
     return result
 
 
@@ -194,6 +197,175 @@ def telegram_send(bot_token, chat_id, text):
     resp = http_json(url, payload)
     if not resp.get("ok"):
         raise RuntimeError(f"Telegram odrzucił wiadomość: {resp}")
+
+
+def telegram_send_photo(bot_token, chat_id, png_bytes, caption):
+    """Wysyła zdjęcie z podpisem (multipart/form-data)."""
+    boundary = "----tanieloty" + str(int(time.time() * 1000))
+    parts = []
+    for name, value in (("chat_id", chat_id), ("caption", caption), ("parse_mode", "HTML")):
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode("utf-8"))
+    parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="alert.png"\r\n'
+                  f"Content-Type: image/png\r\n\r\n").encode("utf-8") + png_bytes + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{bot_token}/sendPhoto", data=b"".join(parts),
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        resp = json.loads(r.read().decode("utf-8"))
+    if not resp.get("ok"):
+        raise RuntimeError(f"Telegram odrzucił zdjęcie: {resp}")
+
+
+# ---------- grafika z ceną (1080x1080 - gotowa też na Instagram) ----------
+
+REGION_COLORS = {
+    "Azja": ((255, 94, 58), (255, 42, 104)),
+    "Europa": ((30, 94, 255), (0, 200, 220)),
+    "Ameryka": ((124, 58, 237), (236, 72, 153)),
+    "Afryka": ((245, 158, 11), (234, 88, 12)),
+    "BliskiWschód": ((217, 119, 6), (180, 83, 9)),
+}
+
+
+def _font(size, bold=True):
+    from PIL import ImageFont
+    names = ["DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"]
+    for folder in (BASE / "fonts", Path("/usr/share/fonts/truetype/dejavu")):
+        for n in names:
+            f = folder / n
+            if f.exists():
+                return ImageFont.truetype(str(f), size)
+    return ImageFont.load_default(size=size)
+
+
+def _fit(draw, text, max_w, start, bold=True):
+    size = start
+    while size > 30:
+        f = _font(size, bold)
+        if draw.textlength(text, font=f) <= max_w:
+            return f
+        size -= 4
+    return _font(size, bold)
+
+
+def make_image(deal, channel):
+    """Zwraca PNG (bytes) albo None, jeśli nie ma biblioteki Pillow."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return None
+    import io
+    W = H = 1080
+    c1, c2 = REGION_COLORS.get(region_of(deal["destination"]) or "", ((30, 94, 255), (0, 200, 220)))
+    img = Image.new("RGB", (W, H))
+    px = img.load()
+    for y in range(H):
+        for x in range(0, W, 4):
+            t = (x + y) / (W + H)
+            col = tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3))
+            for dx in range(4):
+                px[x + dx, y] = col
+    d = ImageDraw.Draw(img)
+    white = (255, 255, 255)
+    soft = (255, 255, 255, 200)
+    M = 80
+
+    d.text((M, 80), "OKAZJA LOTNICZA", font=_font(40), fill=white)
+    if deal.get("drop", 0) >= 0.05:
+        badge = f"-{deal['drop']:.0%}"
+        f = _font(56)
+        bw = d.textlength(badge, font=f) + 50
+        d.rounded_rectangle((W - M - bw, 62, W - M, 142), radius=40, fill=white)
+        d.text((W - M - bw + 25, 72), badge, font=f, fill=c1)
+
+    d.text((M, 230), city(deal["origin"]), font=_fit(d, city(deal["origin"]), W - 2 * M, 80), fill=white)
+    dest = "→ " + city(deal["destination"])
+    d.text((M, 330), dest, font=_fit(d, dest, W - 2 * M, 96), fill=white)
+
+    price = pln(deal["price"])
+    d.text((M, 500), price, font=_fit(d, price, W - 2 * M, 190), fill=white)
+    t = deal["ticket"]
+    kind = "w obie strony" if t.get("return_at") else "w jedną stronę"
+    d.text((M, 720), kind, font=_font(44, False), fill=white)
+
+    dep, ret = nice_date(t.get("departure_at")), nice_date(t.get("return_at"))
+    when = f"{dep[:5]} – {ret}" if ret else dep
+    d.text((M, 790), when, font=_font(52), fill=white)
+
+    if deal.get("median"):
+        save = deal["median"] - deal["price"]
+        d.text((M, 870), f"oszczędzasz ~{pln(save)}", font=_font(44, False), fill=white)
+
+    d.line((M, 960, W - M, 960), fill=white, width=3)
+    footer = f"Codzienne alerty: t.me/{channel.lstrip('@')}"
+    d.text((M, 985), footer, font=_fit(d, footer, W - 2 * M, 40, False), fill=white)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
+# ---------- dodatki: hotel, eSIM, atrakcje, auto ----------
+
+CITY_EN = {
+    "BKK": "Bangkok", "HKT": "Phuket", "SGN": "Ho Chi Minh City", "HAN": "Hanoi",
+    "DPS": "Bali", "TYO": "Tokyo", "SEL": "Seoul", "CMB": "Colombo", "MLE": "Maldives",
+    "ZNZ": "Zanzibar", "DXB": "Dubai", "NYC": "New York", "MIA": "Miami", "CUN": "Cancun",
+    "LON": "London", "PAR": "Paris", "ROM": "Rome", "MIL": "Milan", "BCN": "Barcelona",
+    "MAD": "Madrid", "LIS": "Lisbon", "ATH": "Athens", "IST": "Istanbul",
+    "TCI": "Tenerife", "RAK": "Marrakech",
+}
+# W UE działa roaming jak w domu - eSIM proponujemy tylko poza UE
+NO_ESIM = {"PAR", "ROM", "MIL", "BCN", "MAD", "LIS", "ATH", "TCI"}
+CAR_PLACES = {"TCI", "LIS", "MAD", "MIA", "CUN", "DPS", "RAK", "HKT"}
+
+
+def kiwi_url(origin, destination, ticket):
+    """Wyszukiwanie tej samej trasy i dat na Kiwi.com (format deep linku Kiwi)."""
+    dep, ret = to_date(ticket.get("departure_at")), to_date(ticket.get("return_at"))
+    if not dep:
+        return None
+    url = f"https://www.kiwi.com/deep?from={origin}&to={destination}&departure={dep.isoformat()}"
+    if ret:
+        url += f"&return={ret.isoformat()}"
+    return url
+
+
+def extra_urls(destination, ticket, origin=None):
+    """Lista (etykieta, url) z dodatkami do danego kierunku."""
+    out = []
+    origin = origin or ticket.get("origin")
+    k = kiwi_url(origin, destination, ticket) if origin else None
+    if k:
+        out.append(("🥝 Porównaj na Kiwi", k))
+    name = CITY_EN.get(destination)
+    if not name:
+        return out
+    q = urllib.parse.quote(name)
+    dep, ret = to_date(ticket.get("departure_at")), to_date(ticket.get("return_at"))
+    hotel = f"https://www.booking.com/searchresults.pl.html?ss={q}&group_adults=2"
+    if dep and ret:
+        hotel += f"&checkin={dep.isoformat()}&checkout={ret.isoformat()}"
+    out.append(("🏨 Hotel", hotel))
+    if destination not in NO_ESIM:
+        out.append(("📱 eSIM", "https://yesim.app/"))
+    out.append(("🎟 Atrakcje", f"https://www.getyourguide.com/s/?q={q}"))
+    if destination in CAR_PLACES:
+        out.append(("🚗 Auto", "https://www.discovercars.com/"))
+    return out
+
+
+def extras_line(destination, ticket, converted, origin=None):
+    items = [(label, u) for label, u in extra_urls(destination, ticket, origin) if u in converted]
+    lines = []
+    kiwi = [f'<a href="{converted[u]}">{label}</a>' for label, u in items if "kiwi.com" in u]
+    rest = [f'<a href="{converted[u]}">{label}</a>' for label, u in items if "kiwi.com" not in u]
+    if kiwi:
+        lines.append(kiwi[0])
+    if rest:
+        lines.append("Przyda się: " + " · ".join(rest))
+    return "\n".join(lines)
 
 
 # ---------- pomocnicze ----------
@@ -219,6 +391,10 @@ def load_json(path, default):
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     return default
+
+
+def slim(t):
+    return {k: t.get(k) for k in ("price", "departure_at", "return_at", "transfers", "link")}
 
 
 def tag_word(text):
@@ -277,19 +453,22 @@ def hashtags(origin, destination, ticket, events):
     return " ".join(tags)
 
 
-def build_message(deal, link, events=()):
+def build_message(deal, link, events=(), extras=""):
     t = deal["ticket"]
     lines = [f"✈️ <b>{city(deal['origin'])} → {city(deal['destination'])}</b>"]
     price_line = f"💰 <b>{pln(deal['price'])}</b>"
     if deal.get("median"):
         price_line += f" (zwykle ~{pln(deal['median'])}, <b>−{deal['drop']:.0%}</b>)"
+        price_line += f"\n💸 Oszczędzasz ~{pln(deal['median'] - deal['price'])}"
     lines.append(price_line)
     dep, ret = nice_date(t.get("departure_at")), nice_date(t.get("return_at"))
     lines.append(f"📅 {dep} – {ret}" if ret else f"📅 {dep} (w jedną stronę)")
     transfers = t.get("transfers")
     if transfers is not None:
         lines.append("🛫 bez przesiadek" if transfers == 0 else f"🔁 przesiadki: {transfers}")
-    lines.append(f'👉 <a href="{link}">Sprawdź lot</a>')
+    lines.append(f'👉 <a href="{link}"><b>Sprawdź lot</b></a>')
+    if extras:
+        lines.append(extras)
     lines.append("")
     lines.append(hashtags(deal["origin"], deal["destination"], t, events))
     lines.append("<i>Ceny zmieniają się szybko – sprawdź przed zakupem. Link partnerski.</i>")
@@ -378,6 +557,10 @@ def event_digests(cfg, history, dry_run):
 
         found.sort(key=lambda x: x[2]["price"])
         found = found[:EVENT_MAX_ITEMS]
+        history.setdefault("site_lists", {})[key] = {
+            "name": e["name"].split(" (")[0], "emoji": e.get("emoji", ""),
+            "updated": today.strftime("%d.%m.%Y"),
+            "items": [{"o": o, "d": d, "t": slim(t)} for o, d, t in found]}
         raw = [AVIASALES + t["link"] for _, _, t in found if t.get("link")]
         links = partner_links(cfg["token"], cfg["project_id"], cfg["marker"], raw) if raw else {}
 
@@ -443,6 +626,9 @@ def weekend_digest(cfg, history, dry_run):
         return
     found.sort(key=lambda x: x[2]["price"])
     found = found[:WEEKEND_MAX_ITEMS]
+    history.setdefault("site_lists", {})["weekend"] = {
+        "name": "Weekendy", "updated": today.strftime("%d.%m.%Y"),
+        "items": [{"o": o, "d": d, "t": slim(t)} for o, d, t in found]}
     raw = [AVIASALES + t["link"] for _, _, t in found if t.get("link")]
     links = partner_links(cfg["token"], cfg["project_id"], cfg["marker"], raw) if raw else {}
     days_pl = ["pon", "wt", "śr", "czw", "pt", "sob", "nd"]
@@ -466,6 +652,54 @@ def weekend_digest(cfg, history, dry_run):
         posted["weekend"] = today.isoformat()
     except Exception as ex:  # noqa: BLE001
         print(f"Nie wysłano zestawienia weekendowego: {ex}")
+
+
+# ---------- strona internetowa (AleOdlot) ----------
+
+SITE_MAX_NEW_LINKS = 400  # ile nowych linków partnerskich generujemy na jedno uruchomienie
+
+
+def build_site(history, origins, destinations, tp_token, marker, project_id, chat_id):
+    import site_gen
+    site_project = os.environ.get("TP_SITE_PROJECT_ID") or project_id
+    site_url = os.environ.get("SITE_URL", "https://aleodlot.github.io/")
+
+    def fly_url(t):
+        return AVIASALES + (t.get("link") or "").split("?")[0]
+
+    # zbieramy wszystkie potrzebne linki
+    routes = site_gen.collect(history, origins, destinations)
+    tickets = [t for v in routes.values() for t in v]
+    tickets += [x["t"] for x in history.get("deals_log", [])]
+    tickets += [i["t"] for lst in history.get("site_lists", {}).values() for i in lst.get("items", [])]
+    fly = sorted({fly_url(t) for t in tickets if t.get("link")})
+    extras = set()
+    for (o, d), v in routes.items():
+        best = min(v, key=lambda x: x["price"])
+        extras |= {u for _, u in extra_urls(d, best, o)}
+
+    cache = history.get("site_links", {})
+    missing_fly = [u for u in fly if u not in cache][:SITE_MAX_NEW_LINKS]
+    missing_ext = [u for u in sorted(extras) if u not in cache][:max(0, SITE_MAX_NEW_LINKS - len(missing_fly))]
+    if missing_fly:
+        cache.update(partner_links(tp_token, site_project, marker, missing_fly, strict=True))
+    if missing_ext:
+        got = partner_links(tp_token, site_project, marker, missing_ext, strict=True)
+        cache.update(got)
+    used = set(fly) | extras
+    history["site_links"] = {u: v for u, v in cache.items() if u in used}
+
+    cfg = {
+        "out_dir": str(BASE / "docs"),
+        "site_url": site_url,
+        "telegram": chat_id.lstrip("@") if chat_id else "",
+        "origins": origins, "destinations": destinations,
+        "city": city, "region": region_of,
+        "links": history["site_links"],
+        "extra_urls": extra_urls,
+        "link_for": lambda t: history["site_links"].get(fly_url(t)) or with_marker(fly_url(t), marker),
+    }
+    site_gen.build(history, cfg)
 
 
 # ---------- glowna logika ----------
@@ -535,6 +769,8 @@ def main():
                 price = float(t["price"])
                 print(f"[{n}/{total}] {key}: {pln(price)}")
 
+                history.setdefault("latest", {})[key] = {
+                    k: t.get(k) for k in ("price", "departure_at", "return_at", "transfers", "link")}
                 series = history["prices"].setdefault(key, [])
                 past = [e["p"] for e in series if e["d"] != today]
                 series[:] = [e for e in series if e["d"] != today] + [{"d": today, "p": price}]
@@ -571,16 +807,33 @@ def main():
     if deals:
         raw_urls = [AVIASALES + x["ticket"]["link"] for x in deals if x["ticket"].get("link")]
         links = partner_links(tp_token, project_id, marker, raw_urls) if raw_urls else {}
+        # Dodatki (Kiwi, hotel, eSIM...) tylko gdy EXTRAS=1 - te programy nie pozwalają
+        # na promocję w komunikatorach (Telegram), więc domyślnie są wyłączone.
+        use_extras = os.environ.get("EXTRAS", "0") == "1"
+        extra = sorted({u for x in deals for _, u in extra_urls(x["destination"], x["ticket"], x["origin"])}) if use_extras else []
+        converted = partner_links(tp_token, project_id, marker, extra, strict=True) if extra else {}
         for x in deals:
             raw = AVIASALES + x["ticket"].get("link", "")
             link = links.get(raw, with_marker(raw, marker))
-            msg = build_message(x, link, events)
+            msg = build_message(x, link, events, extras_line(x["destination"], x["ticket"], converted, x["origin"]))
             if dry_run:
                 print("\n" + msg)
                 continue
             try:
-                telegram_send(bot_token, chat_id, msg)
+                png = None
+                try:
+                    png = make_image(x, chat_id)
+                except Exception as e:  # noqa: BLE001
+                    print(f"  [grafika] błąd: {e}")
+                if png and len(re.sub(r"<[^>]+>", "", msg)) <= 1024:
+                    telegram_send_photo(bot_token, chat_id, png, msg)
+                else:
+                    telegram_send(bot_token, chat_id, msg)
                 history["alerts"][x["key"]] = {"d": today, "p": x["price"]}
+                log = history.setdefault("deals_log", [])
+                log.append({"o": x["origin"], "d": x["destination"], "t": slim(x["ticket"]),
+                            "drop": x["drop"], "date": today})
+                del log[:-50]
                 time.sleep(1)
             except Exception as e:  # noqa: BLE001
                 print(f"Nie wysłano alertu {x['key']}: {e}")
@@ -593,6 +846,12 @@ def main():
     if events:
         event_digests(digest_cfg, history, dry_run)
     weekend_digest(digest_cfg, history, dry_run)
+
+    if os.environ.get("SITE", "1") == "1":
+        try:
+            build_site(history, origins, destinations, tp_token, marker, project_id, chat_id)
+        except Exception as e:  # noqa: BLE001
+            print(f"[strona] błąd generowania: {e}")
 
     HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
     print("Zapisano history.json")
