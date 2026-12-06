@@ -23,6 +23,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Zainstaluj Pillow (grafiki)
+        run: pip install pillow
+
       - name: Sprawdź ceny i wyślij alerty
         run: python bot.py
         env:
@@ -31,12 +34,14 @@ jobs:
           TP_PROJECT_ID: ${{ secrets.TP_PROJECT_ID }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TP_SITE_PROJECT_ID: ${{ secrets.TP_SITE_PROJECT_ID }}
+          SITE_URL: https://aleodlot.github.io/
 
-      - name: Zapisz historię cen
+      - name: Zapisz historię cen i stronę
         run: |
           git config user.name "tanie-loty-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add history.json
+          git add history.json docs
           git diff --cached --quiet && exit 0
           git commit -m "Aktualizacja cen $(date +%F)"
           git pull --rebase
