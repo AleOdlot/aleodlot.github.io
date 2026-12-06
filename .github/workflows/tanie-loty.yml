@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: tanie-loty
@@ -15,7 +17,10 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -26,7 +31,7 @@ jobs:
       - name: Zainstaluj Pillow (grafiki)
         run: pip install pillow
 
-      - name: Sprawdź ceny i wyślij alerty
+      - name: Sprawdź ceny, wyślij alerty, zbuduj stronę
         run: python bot.py
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
@@ -37,12 +42,23 @@ jobs:
           TP_SITE_PROJECT_ID: ${{ secrets.TP_SITE_PROJECT_ID }}
           SITE_URL: https://aleodlot.github.io/
 
-      - name: Zapisz historię cen i stronę
+      - name: Zapisz historię cen
         run: |
           git config user.name "tanie-loty-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add history.json docs
+          git rm -r -q --cached docs 2>/dev/null || true
+          git add history.json
+          if [ -f cities_cache.json ]; then git add cities_cache.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "Aktualizacja cen $(date +%F)"
           git pull --rebase
           git push
+
+      - name: Przygotuj stronę
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Opublikuj stronę
+        id: deployment
+        uses: actions/deploy-pages@v4
