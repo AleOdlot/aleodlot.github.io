@@ -162,7 +162,7 @@ def with_marker(url, marker):
     return f"{url}{sep}marker={marker}"
 
 
-def partner_links(token, project_id, marker, urls, strict=False, failed_domains=None):
+def partner_links(token, project_id, marker, urls, strict=False, failed_domains=None, shorten=True):
     """Zamienia zwykle linki na partnerskie (po 10 na zapytanie).
     strict=False: gdy się nie uda, dokleja marker (działa dla Aviasales).
     strict=True: zwraca tylko linki, które udało się zamienić (dla innych marek).
@@ -179,7 +179,7 @@ def partner_links(token, project_id, marker, urls, strict=False, failed_domains=
         payload = {
             "trs": int(project_id),
             "marker": int(marker),
-            "shorten": True,
+            "shorten": shorten,
             "links": [{"url": u, "sub_id": "aleodlot"} for u in chunk],
         }
         try:
@@ -713,10 +713,32 @@ def telegram_digests(cfg, history, lists, dry_run):
 
 # ---------- strona internetowa (AleOdlot) ----------
 
+def link_template(token, project, marker, history):
+    """Szablon linku partnerskiego Aviasales z {u} w miejscu adresu docelowego.
+    Pozwala tworzyć linki do dowolnej liczby lotów bez pytania API o każdy z osobna."""
+    cache = history.setdefault("link_tpl", {})
+    if cache.get(str(project)):
+        return cache[str(project)]
+    probe = "https://www.aviasales.com/search/WAW0101BUD08011"
+    got = partner_links(token, project, marker, [probe], strict=True, shorten=False)
+    full = got.get(probe)
+    tpl = None
+    if full:
+        for enc in (urllib.parse.quote(probe, safe=""), urllib.parse.quote_plus(probe), probe):
+            if enc in full:
+                tpl = full.replace(enc, "{u}")
+                break
+    if tpl:
+        cache[str(project)] = tpl
+        print(f"[link] szablon linku: {tpl[:60]}...")
+    else:
+        print(f"[link] nie udało się ustalić szablonu linku ({full})")
+    return tpl
+
 SITE_MAX_NEW_LINKS = 500  # ile nowych linków partnerskich generujemy na jedno uruchomienie
 
 
-def build_site(history, lists, origins, tp_token, marker, project_id, chat_id):
+def build_site(history, lists, origins, tp_token, marker, project_id, chat_id, pool=(), events=()):
     import site_gen
     site_project = os.environ.get("TP_SITE_PROJECT_ID") or project_id
     site_url = os.environ.get("SITE_URL", "https://aleodlot.github.io/")
@@ -743,6 +765,9 @@ def build_site(history, lists, origins, tp_token, marker, project_id, chat_id):
     extras |= {u for _, u in SITE_STATIC_URLS}
 
     cache = history.get("site_links", {})
+    tpl = link_template(tp_token, site_project, marker, history)
+    if tpl:
+        order = []  # z szablonem nie trzeba pytać API o linki do lotów
     missing_fly = [u for u in order if u not in cache][:SITE_MAX_NEW_LINKS]
     missing_ext = [u for u in sorted(extras) if u not in cache][:max(100, SITE_MAX_NEW_LINKS - len(missing_fly))]
     # marki bez podłączonego programu sprawdzamy ponownie raz na dobę
@@ -770,7 +795,11 @@ def build_site(history, lists, origins, tp_token, marker, project_id, chat_id):
         "extra_urls": extra_urls,
         "pick_extras": pick_extras,
         "static_links": pick_extras(SITE_STATIC_URLS, history["site_links"]),
-        "link_for": lambda t: history["site_links"].get(fly_url(t)) or with_marker(fly_url(t), marker),
+        "link_for": (lambda t: tpl.replace("{u}", urllib.parse.quote(fly_url(t), safe=""))) if tpl else
+                    (lambda t: history["site_links"].get(fly_url(t)) or with_marker(fly_url(t), marker)),
+        "link_tpl": tpl, "marker": marker,
+        "pool": pool, "events": events,
+        "geo_country": geo.country, "name_en": geo.name_en,
     }
     site_gen.build(history, cfg)
 
@@ -916,7 +945,7 @@ def main():
     prune_history(history)
     if os.environ.get("SITE", "1") == "1":
         try:
-            build_site(history, lists, origins, tp_token, marker, project_id, chat_id)
+            build_site(history, lists, origins, tp_token, marker, project_id, chat_id, pool, events)
         except Exception as e:  # noqa: BLE001
             import traceback
             traceback.print_exc()

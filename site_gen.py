@@ -115,10 +115,221 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
 .tile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);
 border-radius:14px;padding:14px 16px;color:var(--ink)}.tile:hover{border-color:var(--brand);text-decoration:none}
 .tile .ti{font-size:26px}section.alt{background:#eef2ff}
+.hs{display:flex;gap:8px;max-width:620px;flex-wrap:wrap}
+.hs input{flex:1;min-width:200px;padding:14px 16px;border-radius:999px;border:0;font-size:16px}
+.hs button{padding:12px 20px;border-radius:999px;border:0;background:#0f172a;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));background:#fff;
+border:1px solid var(--line);border-radius:16px;padding:16px;margin:-40px 0 20px;position:relative}
+.filters label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.filters input,.filters select{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+.filters .wide{grid-column:1/-1}.chk{flex-direction:row!important;align-items:center;gap:8px!important}
+#count{color:var(--muted);margin:0 0 12px}#more{margin:16px auto;display:block}
+.quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:-40px 0 20px;position:relative}
+.qbar{height:6px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-bottom:12px}.qbar span{display:block;height:100%;background:var(--brand);transition:width .3s}
+.qopts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:14px 0}
+.qopts button{padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;font-size:15px;text-align:left;cursor:pointer}
+.qopts button:hover{border-color:var(--brand);background:#eef2ff}.qback{background:none;border:0;color:var(--brand);cursor:pointer;font-size:15px}
+.card.big{border:2px solid var(--brand)}#qres{padding-top:28px}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){.nav a{margin-left:10px;font-size:13px}.logo{font-size:18px}.logo i{display:none}
 th,td{padding:10px 8px;font-size:14px}.hide-m{display:none}.hero{padding:32px 0}}
 """
+
+
+SEARCH_BODY = r"""<div class="hero"><div class="wrap"><h1>🔍 Wyszukiwarka tanich lotów</h1>
+<p>Połącz filtry: skąd, dokąd, kiedy i na jak długo</p></div></div>
+<section style="padding-top:0"><div class="wrap">
+<div class="filters">
+<label class="wide">Dokąd? (miasto albo kraj)<input id="q" list="dl" placeholder="np. Budapeszt, Grecja, Bali" autocomplete="off"><datalist id="dl"></datalist></label>
+<label>Skąd<select id="o"><option value="">Wszystkie lotniska</option></select></label>
+<label>Kiedy<select id="k"><option value="">Dowolny termin</option></select></label>
+<label>Ile dni<select id="n"><option value="">Dowolnie</option><option value="weekend">Weekend (2–4 dni)</option>
+<option value="tydzien">Tydzień (5–9 dni)</option><option value="dluzej">Dłużej (10+ dni)</option></select></label>
+<label>Region<select id="r"><option value="">Cały świat</option><option>Europa</option><option>Azja</option>
+<option>Ameryka</option><option>Afryka</option><option value="BliskiWschód">Bliski Wschód</option><option>Oceania</option></select></label>
+<label>Cena do (zł)<input id="x" type="number" min="0" step="50" placeholder="bez limitu"></label>
+<label>Sortuj<select id="s"><option value="price">Od najtańszych</option><option value="date">Od najbliższych</option></select></label>
+<label class="chk"><input id="a" type="checkbox"> Pokaż wszystkie terminy</label>
+</div>
+<p class="note">Nie wiesz, dokąd? <a href="../pomysl/">Odpowiedz na 5 pytań →</a></p>
+<p id="count">Wczytuję loty…</p>
+<div class="grid" id="res"></div>
+<button class="btn dark" id="more" hidden>Pokaż więcej</button>
+<p class="note">Ceny w obie strony z wyszukiwań z ostatnich 48 h – mogą się zmienić, sprawdź przed zakupem. Linki partnerskie.</p>
+</div></section>
+<section><div class="wrap"><div class="tg"><div><b>🔔 Alerty o spadkach cen</b><br>
+<span class="note">Gdy cena spadnie, napiszemy na Telegramie.</span></div>
+<a class="btn dark" href="https://t.me/{TG}" rel="nofollow">Dołącz do kanału</a></div></div></section>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const norm=s=>(s||"").toString().replace(/ł/g,"l").replace(/Ł/g,"L").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const MON=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+const DAYS=["nd","pon","wt","śr","czw","pt","sob"];
+let D,shown=60,regionNames;
+try{regionNames=new Intl.DisplayNames(["pl"],{type:"region"});}catch(e){regionNames=null;}
+const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" zł";
+const dt=s=>new Date(s+"T12:00:00");
+const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+function isWeekend(a,b){const w1=dt(a).getDay(),w2=dt(b).getDay(),n=days(a,b);return [4,5,6].includes(w1)&&[0,1].includes(w2)&&n>=1&&n<=4;}
+function lenOk(v,a,b){const n=days(a,b);if(!v)return true;if(v==="weekend")return isWeekend(a,b);if(v==="tydzien")return n>=5&&n<=9;return n>=10&&n<=30;}
+function link(path){const u="https://www.aviasales.com"+path;
+ if(D.tpl)return D.tpl.replace("{u}",encodeURIComponent(u));return u+(u.includes("?")?"&":"?")+"marker="+D.mk;}
+function countryName(cc){try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}}
+function init(){
+ const o=$("o");Object.entries(D.o).forEach(([k,v])=>o.add(new Option(v[0],k)));
+ const k=$("k");
+ if(D.ev.length){const g=document.createElement("optgroup");g.label="Wydarzenia";D.ev.forEach(e=>g.appendChild(new Option(e.e+" "+e.n,e.k)));k.appendChild(g);}
+ const gm=document.createElement("optgroup");gm.label="Miesiące";
+ D.m.forEach(m=>{const [y,mm]=m.split("-");gm.appendChild(new Option(MON[+mm-1][0].toUpperCase()+MON[+mm-1].slice(1)+" "+y,"m:"+m));});k.appendChild(gm);
+ D.idx={};const names=new Set();
+ Object.entries(D.d).forEach(([c,v])=>{const cn=countryName(v[2]);D.idx[c]=norm([v[0],v[1],c,cn].join(" | "));names.add(v[0]);if(cn)names.add(cn);});
+ const dl=$("dl");[...names].sort((a,b)=>a.localeCompare(b,"pl")).forEach(n=>{const op=document.createElement("option");op.value=n;dl.appendChild(op);});
+ const P=new URLSearchParams(location.search);
+ [["q","q"],["o","skad"],["k","kiedy"],["n","dni"],["r","region"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
+ if(P.get("wszystkie")==="1")$("a").checked=true;
+ ["q","o","k","n","r","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=60;run();}));
+ $("more").onclick=()=>{shown+=60;run();};
+ run();
+}
+function run(){
+ const q=norm($("q").value),o=$("o").value,k=$("k").value,n=$("n").value,r=$("r").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
+ const P=new URLSearchParams();if($("q").value)P.set("q",$("q").value);if(o)P.set("skad",o);if(k)P.set("kiedy",k);if(n)P.set("dni",n);
+ if(r)P.set("region",r);if(x)P.set("max",x);if(s!=="price")P.set("sort",s);if(all)P.set("wszystkie","1");
+ history.replaceState(null,"",location.pathname+(P.toString()?"?"+P:""));
+ let ev=null;if(k.startsWith("ev:"))ev=D.ev.find(e=>e.k===k);
+ const today=new Date().toISOString().slice(0,10);
+ let res=D.t.filter(t=>{
+  const [to,td,a,b,p]=t;if(a<today)return false;
+  if(o&&to!==o)return false;if(x&&p>x)return false;
+  const di=D.d[td];if(!di)return false;if(r&&di[3]!==r)return false;
+  if(q&&!D.idx[td].includes(q))return false;
+  if(ev&&!(a>=ev.dep[0]&&a<=ev.dep[1]&&b>=ev.ret[0]&&b<=ev.ret[1]))return false;
+  if(k.startsWith("m:")&&a.slice(0,7)!==k.slice(2))return false;
+  return lenOk(n,a,b);
+ });
+ res.sort((u,v)=>s==="date"?(u[2]<v[2]?-1:u[2]>v[2]?1:u[4]-v[4]):u[4]-v[4]);
+ if(!all){const seen=new Set();res=res.filter(t=>{const key=t[0]+t[1];if(seen.has(key))return false;seen.add(key);return true;});}
+ $("count").textContent=res.length?("Znaleziono: "+res.length+(all?" terminów":" połączeń (najtańszy termin dla każdego)")):"Brak lotów dla tych filtrów – spróbuj poluzować filtry.";
+ $("res").innerHTML=res.slice(0,shown).map(t=>{
+  const [to,td,a,b,p,tr,path]=t,di=D.d[td],nd=days(a,b),pg=D.p[to+"-"+td];
+  return '<div class="card"><div class="route">'+D.o[to][0]+' → '+di[0]+'</div><div class="price">'+fmt(p)+'</div>'
+  +'<div class="meta">📅 '+DAYS[dt(a).getDay()]+' '+a.slice(8,10)+'.'+a.slice(5,7)+' – '+DAYS[dt(b).getDay()]+' '+b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(0,4)+' · '+nd+' dni</div>'
+  +'<div class="meta">'+(tr===0?'🛫 bez przesiadek':'🔁 przesiadki: '+tr)+'</div>'
+  +'<a class="go" href="'+link(path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'
+  +(pg?'<a href="../'+pg+'">Więcej terminów →</a>':'')+'</div>';}).join("");
+ $("more").hidden=res.length<=shown;
+}
+fetch("../data/search.json").then(r=>r.json()).then(d=>{D=d;init();}).catch(()=>{$("count").textContent="Nie udało się wczytać danych.";});
+})();
+</script>"""
+
+
+QUIZ_BODY = r"""<div class="hero"><div class="wrap"><h1>🤔 Nie wiesz, dokąd lecieć?</h1>
+<p>Odpowiedz na 5 krótkich pytań – dobierzemy kierunek, pogodę i najtańszy lot.</p></div></div>
+<section style="padding-top:0"><div class="wrap"><div class="quiz" id="quiz">
+<div class="qbar"><span id="qbar"></span></div>
+<p class="note" id="qstep"></p><h2 id="qtitle">Wczytuję…</h2>
+<div class="qopts" id="qopts"></div>
+<button class="qback" id="qback" hidden>← Wstecz</button>
+</div>
+<div id="qres"></div></div></section>
+<script>
+(function(){
+const INFO=__INFO__;
+const $=id=>document.getElementById(id);
+const MON=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+const MON_LOC=["styczniu","lutym","marcu","kwietniu","maju","czerwcu","lipcu","sierpniu","wrześniu","październiku","listopadzie","grudniu"];
+const DAYS=["nd","pon","wt","śr","czw","pt","sob"];
+const TYPES={p:"☀️ Plaża i słońce",m:"🏛 Zwiedzanie miast",e:"🌴 Egzotyka i przygoda",n:"🏔 Natura i góry",i:"🎉 Imprezy i życie nocne"};
+let D,step=0,ans={},regionNames;
+try{regionNames=new Intl.DisplayNames(["pl"],{type:"region"});}catch(e){}
+const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" zł";
+const dt=s=>new Date(s+"T12:00:00");
+const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const isWeekend=(a,b)=>{const w1=dt(a).getDay(),w2=dt(b).getDay(),n=days(a,b);return [4,5,6].includes(w1)&&[0,1].includes(w2)&&n>=1&&n<=4;};
+const lenOk=(v,a,b)=>{const n=days(a,b);if(!v)return true;if(v==="weekend")return isWeekend(a,b);if(v==="tydzien")return n>=5&&n<=9;return n>=10&&n<=30;};
+const link=path=>{const u="https://www.aviasales.com"+path;return D.tpl?D.tpl.replace("{u}",encodeURIComponent(u)):u+(u.includes("?")?"&":"?")+"marker="+D.mk;};
+const country=cc=>{try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}};
+function questions(){
+ const o=[["","🌍 Obojętnie"]].concat(Object.entries(D.o).map(([k,v])=>[k,"✈️ "+v[0]]));
+ const k=[["soon","⚡ Jak najszybciej (6 tygodni)"]].concat(D.ev.map(e=>[e.k,e.e+" "+e.n]),
+   D.m.map(m=>{const [y,mm]=m.split("-");return ["m:"+m,"🗓 "+MON[+mm-1][0].toUpperCase()+MON[+mm-1].slice(1)+" "+y];}),[["","🤷 Obojętnie"]]);
+ return [
+  {key:"o",t:"Skąd lecisz?",opts:o},
+  {key:"k",t:"Kiedy chcesz lecieć?",opts:k},
+  {key:"n",t:"Na jak długo?",opts:[["weekend","🎒 Weekend (2–4 dni)"],["tydzien","🏖️ Tydzień (5–9 dni)"],["dluzej","🌴 Dłużej (10+ dni)"],["","🤷 Obojętnie"]]},
+  {key:"b",t:"Jaki budżet na lot w obie strony?",opts:[["500","💸 do 500 zł"],["1000","💰 do 1 000 zł"],["2000","💳 do 2 000 zł"],["3500","✨ do 3 500 zł"],["0","🤑 Nieważne"]]},
+  {key:"t",t:"Czego szukasz?",opts:Object.entries(TYPES)}
+ ];
+}
+function show(){
+ const Q=questions();
+ if(step>=Q.length){results();return;}
+ const q=Q[step];
+ $("qbar").style.width=(step/Q.length*100)+"%";
+ $("qstep").textContent="Pytanie "+(step+1)+" z "+Q.length;
+ $("qtitle").textContent=q.t;
+ $("qopts").innerHTML=q.opts.map(([v,l])=>'<button data-v="'+v+'">'+l+'</button>').join("");
+ [...$("qopts").children].forEach(b=>b.onclick=()=>{ans[q.key]=b.dataset.v;step++;show();});
+ $("qback").hidden=step===0;$("qres").innerHTML="";$("quiz").hidden=false;
+}
+function pick(relax){
+ const today=new Date().toISOString().slice(0,10);
+ const soon=new Date(Date.now()+42*864e5).toISOString().slice(0,10);
+ const ev=D.ev.find(e=>e.k===ans.k);
+ const budget=+ans.b||0;
+ const out=[];
+ for(const t of D.t){
+  const [o,d,a,b,p,tr,path]=t;const inf=INFO[d];if(!inf||a<today)continue;
+  if(!inf.t.includes(ans.t))continue;
+  if(ans.o&&o!==ans.o)continue;
+  if(relax<3&&budget&&p>budget)continue;
+  if(relax<2){
+   if(ans.k==="soon"&&a>soon)continue;
+   if(ev&&!(a>=ev.dep[0]&&a<=ev.dep[1]&&b>=ev.ret[0]&&b<=ev.ret[1]))continue;
+   if(ans.k&&ans.k.startsWith("m:")&&a.slice(0,7)!==ans.k.slice(2))continue;
+  }
+  if(relax<1&&!lenOk(ans.n,a,b))continue;
+  const temp=inf.temp[+a.slice(5,7)-1];
+  if(ans.t==="p"&&temp<(relax<1?21:19))continue;
+  if(ans.t!=="p"&&temp<-2)continue;
+  out.push({o,d,a,b,p,tr,path,temp});
+ }
+ out.sort((x,y)=>x.p-y.p);
+ const seen=new Set(),res=[];
+ for(const x of out){if(seen.has(x.d))continue;seen.add(x.d);res.push(x);if(res.length>=3)break;}
+ return res;
+}
+function results(){
+ let res=[],relax=0;
+ for(;relax<4;relax++){res=pick(relax);if(res.length)break;}
+ $("quiz").hidden=true;
+ const why=x=>{const r=[];r.push(TYPES[ans.t].slice(2));if(ans.t==="p"||x.temp>=20)r.push("ok. "+x.temp+"°C");
+   if(+ans.b&&x.p<=+ans.b)r.push("w budżecie");return r.join(" · ");};
+ const card=(x,big)=>{const inf=INFO[x.d],di=D.d[x.d]||[x.d],m=+x.a.slice(5,7)-1,pg=D.p[x.o+"-"+x.d];
+  return '<div class="card'+(big?' big':'')+'"><div class="route">'+D.o[x.o][0]+' → '+di[0]
+  +(country(di[2])&&country(di[2])!==di[0]?' <span class="note">('+country(di[2])+')</span>':'')+'</div>'
+  +'<div class="price">'+fmt(x.p)+'</div>'
+  +'<p style="margin:4px 0">'+inf.opis+'</p>'
+  +'<div class="meta">🌡 ok. '+x.temp+'°C w dzień w '+MON_LOC[m]+'</div>'
+  +'<div class="meta">📅 '+DAYS[dt(x.a).getDay()]+' '+x.a.slice(8,10)+'.'+x.a.slice(5,7)+' – '+DAYS[dt(x.b).getDay()]+' '+x.b.slice(8,10)+'.'+x.b.slice(5,7)+' · '+days(x.a,x.b)+' dni · '+(x.tr===0?'bez przesiadek':'przesiadki: '+x.tr)+'</div>'
+  +'<div class="meta">✅ '+why(x)+'</div>'
+  +'<a class="go" href="'+link(x.path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'
+  +(pg?'<a href="../'+pg+'">Więcej terminów →</a>':'')+'</div>';};
+ const note=relax>0?'<p class="note">Nie było idealnego dopasowania, więc trochę poluzowaliśmy '+["","długość wyjazdu","termin","budżet"][Math.min(relax,3)]+'.</p>':'';
+ $("qres").innerHTML=res.length?('<h2>✨ Nasze propozycje dla Ciebie</h2>'+note
+   +'<div class="grid">'+res.slice(0,3).map(x=>card(x,true)).join("")+'</div>'
+   +'<p style="margin-top:20px"><button class="btn dark" id="again">🔄 Zacznij od nowa</button> '
+   +'<a class="btn" style="border:1px solid var(--line)" href="../szukaj/'+(ans.o?'?skad='+ans.o:'')+'">🔍 Wyszukiwarka z filtrami</a></p>')
+   :('<h2>Nic nie znaleźliśmy 😕</h2><p>Spróbuj innego terminu albo budżetu.</p><button class="btn dark" id="again">🔄 Zacznij od nowa</button>');
+ $("again").onclick=()=>{step=0;ans={};show();};
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("qback").onclick=()=>{if(step>0){step--;show();}};
+fetch("../data/search.json").then(r=>r.json()).then(d=>{D=d;show();}).catch(()=>{$("qtitle").textContent="Nie udało się wczytać danych.";});
+})();
+</script>"""
 
 
 def page(cfg, path, title, description, body, depth):
@@ -138,7 +349,7 @@ def page(cfg, path, title, description, body, depth):
 </head><body>
 <header class="top"><div class="wrap">
 <a class="logo" href="{root}">Ale<span>Odlot</span><i style="font-style:normal"> ✈️</i></a>
-<nav class="nav"><a href="{root}kiedy/">Kiedy?</a><a href="{root}jak-dlugo/weekend/">Weekendy</a>
+<nav class="nav"><a href="{root}szukaj/">🔍 Szukaj</a><a href="{root}kiedy/">Kiedy?</a><a href="{root}jak-dlugo/weekend/">Weekendy</a>
 <a href="https://t.me/{esc(tg)}" rel="nofollow">Telegram</a></nav>
 </div></header>
 {body}
@@ -424,6 +635,44 @@ gdy cena spada o 30% lub więcej.</p>"""
         f.write_text(f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={new}">'
                      f'<link rel="canonical" href="{new}"><a href="{new}">Przejdź dalej</a>', encoding="utf-8")
 
+
+    # --- wyszukiwarka (/szukaj/) + dane w JSON
+    pool = cfg.get("pool") or []
+    today_iso = date.today().isoformat()
+    dest_info, rows = {}, []
+    for o, d, t in pool:
+        dep, ret = (t.get("departure_at") or "")[:10], (t.get("return_at") or "")[:10]
+        if not dep or dep < today_iso or not t.get("link"):
+            continue
+        rows.append([o, d, dep, ret, int(round(t["price"])), t.get("transfers") or 0,
+                     (t.get("link") or "").split("?")[0]])
+        if d not in dest_info:
+            dest_info[d] = [city(d), cfg["name_en"](d), cfg["geo_country"](d) or "",
+                            cfg["region"](d) or "Inne"]
+    page_paths = {f"{o}-{d}": route_path(o, d).replace("index.html", "") for (o, d) in cheapest_by_route}
+    ev_data = [{"k": f"ev:{l['tag']}-{l['dep'][0]}", "n": l["name"], "e": l["emoji"],
+                "dep": l["dep"], "ret": l["ret"]}
+               for k, l in sorted(lists.items(), key=lambda x: x[1]["sort"]) if l["kind"] == "event"]
+    months_data = sorted({r[2][:7] for r in rows})
+    search_data = {
+        "o": {o: [city(o), frm_of(o)] for o in origins},
+        "d": dest_info, "ev": ev_data, "m": months_data, "t": rows, "p": page_paths,
+        "tpl": cfg.get("link_tpl") or "", "mk": str(cfg.get("marker") or ""),
+    }
+    (out / "data").mkdir(exist_ok=True)
+    (out / "data" / "search.json").write_text(json.dumps(search_data, ensure_ascii=False, separators=(",", ":")),
+                                              encoding="utf-8")
+    body = SEARCH_BODY.replace("{TG}", esc(cfg["telegram"]))
+    info_file = Path(__file__).resolve().parent / "dest_info.json"
+    info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.exists() else {}
+    info = {k: v for k, v in info.items() if not k.startswith("_")}
+    write("pomysl/index.html", f"Nie wiesz, dokąd lecieć? Quiz – pomysł na wyjazd | {SITE_NAME}",
+          "Odpowiedz na 5 pytań: skąd, kiedy, na ile dni, budżet i czego szukasz – dobierzemy kierunek i najtańszy lot.",
+          QUIZ_BODY.replace("__INFO__", json.dumps(info, ensure_ascii=False, separators=(",", ":"))), 1)
+    write("szukaj/index.html", f"Wyszukiwarka tanich lotów – skąd, dokąd, kiedy | {SITE_NAME}",
+          "Znajdź tani lot: wybierz miasto wylotu, cel podróży, termin (ferie, sylwester, weekend, miesiąc) i długość wyjazdu.",
+          body, 1)
+
     # --- strona główna
     deals = history.get("deals_log", [])[-12:][::-1]
     deal_cards = "".join(route_card(cfg, x["o"], x["d"], x["t"], link_for(x["t"]),
@@ -450,8 +699,15 @@ gdy cena spada o 30% lub więcej.</p>"""
         origin_tiles += tile(f'{slug(frm_of(o))}/', "✈️", city(o), sub)
     n_dest = len({d for (_o, d) in cheapest_by_route})
     body = f"""<div class="hero"><div class="wrap"><h1>Tanie loty z Polski – {SITE_NAME}</h1>
-<p>{TAGLINE} · {n_dest} kierunków</p><a class="btn" href="https://t.me/{esc(cfg['telegram'])}" rel="nofollow">🔔 Alerty na Telegramie</a></div></div>
+<p>{TAGLINE} · {n_dest} kierunków</p>
+<form class="hs" action="szukaj/" method="get"><input name="q" placeholder="Dokąd lecisz? np. Budapeszt, Grecja, Bali" aria-label="Dokąd">
+<button type="submit">🔍 Szukaj</button></form>
+<p style="margin-top:14px"><a class="btn" href="szukaj/">Wyszukiwarka z filtrami</a>
+<a class="btn" style="margin-left:8px" href="https://t.me/{esc(cfg['telegram'])}" rel="nofollow">🔔 Alerty na Telegramie</a></p></div></div>
 <section><div class="wrap"><h2>✈️ Skąd lecisz?</h2><div class="tiles">{origin_tiles}</div></div></section>
+<section><div class="wrap"><div class="tg" style="background:#fef9c3">
+<div><b>🤔 Nie wiesz, dokąd lecieć?</b><br><span class="note">Odpowiedz na 5 krótkich pytań – dobierzemy kierunek, pogodę i najtańszy lot.</span></div>
+<a class="btn dark" href="pomysl/">Znajdź pomysł na wyjazd</a></div></div></section>
 <section class="alt"><div class="wrap"><h2>🗓 Kiedy?</h2>{kiedy_html("")}</div></section>
 {f'<section><div class="wrap"><h2>🔥 Najnowsze okazje</h2><div class="grid">{deal_cards}</div></div></section>' if deal_cards else ''}
 <section><div class="wrap">{region_html}</div></section>{airhelp_box(cfg)}{tg_box(cfg)}"""
