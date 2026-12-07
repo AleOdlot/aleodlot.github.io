@@ -713,13 +713,16 @@ def telegram_digests(cfg, history, lists, dry_run):
 
 # ---------- strona internetowa (AleOdlot) ----------
 
-def link_template(token, project, marker, history):
-    """Szablon linku partnerskiego Aviasales z {u} w miejscu adresu docelowego.
+def link_template(token, project, marker, history, probe="https://www.aviasales.com/search/WAW0101BUD08011",
+                  key=None):
+    """Szablon linku partnerskiego z {u} w miejscu adresu docelowego.
     Pozwala tworzyć linki do dowolnej liczby lotów bez pytania API o każdy z osobna."""
     cache = history.setdefault("link_tpl", {})
-    if cache.get(str(project)):
-        return cache[str(project)]
-    probe = "https://www.aviasales.com/search/WAW0101BUD08011"
+    key = key or str(project)
+    if cache.get(key):
+        return cache[key]
+    if key in history.get("tpl_fail", {}) and history["tpl_fail"][key] == date.today().isoformat():
+        return None  # program niepodłączony - sprawdzamy ponownie jutro
     got = partner_links(token, project, marker, [probe], strict=True, shorten=False)
     full = got.get(probe)
     tpl = None
@@ -729,11 +732,19 @@ def link_template(token, project, marker, history):
                 tpl = full.replace(enc, "{u}")
                 break
     if tpl:
-        cache[str(project)] = tpl
-        print(f"[link] szablon linku: {tpl[:60]}...")
+        cache[key] = tpl
+        history.get("tpl_fail", {}).pop(key, None)
+        print(f"[link] szablon linku ({key}): {tpl[:60]}...")
     else:
-        print(f"[link] nie udało się ustalić szablonu linku ({full})")
+        history.setdefault("tpl_fail", {})[key] = date.today().isoformat()
+        print(f"[link] nie udało się ustalić szablonu linku ({key}): {full}")
     return tpl
+
+
+def kiwi_template(token, project, marker, history):
+    """Szablon linku partnerskiego Kiwi.com (działa, gdy program Kiwi jest podłączony do projektu strony)."""
+    probe = "https://www.kiwi.com/deep?from=WAW&to=BCN&departure=2027-01-01&return=2027-01-08"
+    return link_template(token, project, marker, history, probe=probe, key=f"kiwi:{project}")
 
 SITE_MAX_NEW_LINKS = 500  # ile nowych linków partnerskich generujemy na jedno uruchomienie
 
@@ -766,6 +777,13 @@ def build_site(history, lists, origins, tp_token, marker, project_id, chat_id, p
 
     cache = history.get("site_links", {})
     tpl = link_template(tp_token, site_project, marker, history)
+    ktpl = kiwi_template(tp_token, site_project, marker, history)
+
+    def kiwi_for(o, d, t):
+        k = kiwi_url(o, d, t)
+        if not (k and ktpl):
+            return None
+        return ktpl.replace("{u}", urllib.parse.quote(k, safe=""))
     if tpl:
         order = []  # z szablonem nie trzeba pytać API o linki do lotów
     missing_fly = [u for u in order if u not in cache][:SITE_MAX_NEW_LINKS]
@@ -798,6 +816,7 @@ def build_site(history, lists, origins, tp_token, marker, project_id, chat_id, p
         "link_for": (lambda t: tpl.replace("{u}", urllib.parse.quote(fly_url(t), safe=""))) if tpl else
                     (lambda t: history["site_links"].get(fly_url(t)) or with_marker(fly_url(t), marker)),
         "link_tpl": tpl, "marker": marker,
+        "kiwi_tpl": ktpl, "kiwi_for": kiwi_for,
         "pool": pool, "events": events,
         "geo_country": geo.country, "name_en": geo.name_en,
     }

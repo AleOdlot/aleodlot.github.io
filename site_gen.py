@@ -99,6 +99,7 @@ display:flex;flex-direction:column;gap:6px}
 .badge{display:inline-block;background:#fee2e2;color:var(--hot);font-weight:700;font-size:13px;
 padding:2px 10px;border-radius:999px;align-self:flex-start}
 .card .go{margin-top:auto;padding-top:8px;font-weight:700}
+.card .kiwi{font-weight:600;color:#0a8f6a}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f1f5f9;font-size:14px}
 tr:last-child td{border-bottom:0}.best{background:#f0fdf4}
@@ -136,9 +137,11 @@ th,td{padding:10px 8px;font-size:14px}.hide-m{display:none}.hero{padding:32px 0}
 """
 
 
-SEARCH_BODY = r"""<div class="hero"><div class="wrap"><h1>🔍 Wyszukiwarka tanich lotów</h1>
+SEARCH_HERO = r"""<div class="hero"><div class="wrap"><h1>🔍 Wyszukiwarka tanich lotów</h1>
 <p>Połącz filtry: skąd, dokąd, kiedy i na jak długo</p></div></div>
-<section style="padding-top:0"><div class="wrap">
+"""
+
+SEARCH_BODY = r"""<section style="padding-top:0"><div class="wrap">
 <div class="filters">
 <label class="wide">Dokąd? (miasto albo kraj)<input id="q" list="dl" placeholder="np. Budapeszt, Grecja, Bali" autocomplete="off"><datalist id="dl"></datalist></label>
 <label>Skąd<select id="o"><option value="">Wszystkie lotniska</option></select></label>
@@ -147,12 +150,14 @@ SEARCH_BODY = r"""<div class="hero"><div class="wrap"><h1>🔍 Wyszukiwarka tani
 <option value="tydzien">Tydzień (5–9 dni)</option><option value="dluzej">Dłużej (10+ dni)</option></select></label>
 <label>Region<select id="r"><option value="">Cały świat</option><option>Europa</option><option>Azja</option>
 <option>Ameryka</option><option>Afryka</option><option value="BliskiWschód">Bliski Wschód</option><option>Oceania</option></select></label>
+<label>Przesiadki<select id="z"><option value="">Dowolnie</option><option value="0">Bez przesiadek</option>
+<option value="1">Maks. 1 przesiadka</option><option value="2">Maks. 2 przesiadki</option></select></label>
 <label>Cena do (zł)<input id="x" type="number" min="0" step="50" placeholder="bez limitu"></label>
 <label>Sortuj<select id="s"><option value="price">Od najtańszych</option><option value="date">Od najbliższych</option></select></label>
 <label class="chk"><input id="a" type="checkbox"> Pokaż wszystkie terminy</label>
 </div>
-<p class="note">Nie wiesz, dokąd? <a href="../pomysl/">Odpowiedz na 5 pytań →</a></p>
-<p id="count">Wczytuję loty…</p>
+<p class="note">Nie wiesz, dokąd? <a href="__ROOT__pomysl/">Odpowiedz na 5 pytań →</a></p>
+__QUICK__<p id="count">Wczytuję loty…</p>
 <div class="grid" id="res"></div>
 <button class="btn dark" id="more" hidden>Pokaż więcej</button>
 <p class="note">Ceny w obie strony z wyszukiwań z ostatnich 48 h – mogą się zmienić, sprawdź przed zakupem. Linki partnerskie.</p>
@@ -166,7 +171,7 @@ const $=id=>document.getElementById(id);
 const norm=s=>(s||"").toString().replace(/ł/g,"l").replace(/Ł/g,"L").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 const MON=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
 const DAYS=["nd","pon","wt","śr","czw","pt","sob"];
-let D,shown=60,regionNames;
+let D,shown=__SHOWN__,regionNames;const START=__SHOWN__;
 try{regionNames=new Intl.DisplayNames(["pl"],{type:"region"});}catch(e){regionNames=null;}
 const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" zł";
 const dt=s=>new Date(s+"T12:00:00");
@@ -175,6 +180,8 @@ function isWeekend(a,b){const w1=dt(a).getDay(),w2=dt(b).getDay(),n=days(a,b);re
 function lenOk(v,a,b){const n=days(a,b);if(!v)return true;if(v==="weekend")return isWeekend(a,b);if(v==="tydzien")return n>=5&&n<=9;return n>=10&&n<=30;}
 function link(path){const u="https://www.aviasales.com"+path;
  if(D.tpl)return D.tpl.replace("{u}",encodeURIComponent(u));return u+(u.includes("?")?"&":"?")+"marker="+D.mk;}
+function kiwi(o,d,a,b){if(!D.kt)return "";const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+a+"&return="+b;
+ return '<a class="kiwi" href="'+D.kt.replace("{u}",encodeURIComponent(u))+'" rel="nofollow sponsored" target="_blank">🥝 Porównaj ceny na Kiwi →</a>';}
 function countryName(cc){try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}}
 function init(){
  const o=$("o");Object.entries(D.o).forEach(([k,v])=>o.add(new Option(v[0],k)));
@@ -186,21 +193,22 @@ function init(){
  Object.entries(D.d).forEach(([c,v])=>{const cn=countryName(v[2]);D.idx[c]=norm([v[0],v[1],c,cn].join(" | "));names.add(v[0]);if(cn)names.add(cn);});
  const dl=$("dl");[...names].sort((a,b)=>a.localeCompare(b,"pl")).forEach(n=>{const op=document.createElement("option");op.value=n;dl.appendChild(op);});
  const P=new URLSearchParams(location.search);
- [["q","q"],["o","skad"],["k","kiedy"],["n","dni"],["r","region"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
+ [["q","q"],["o","skad"],["k","kiedy"],["n","dni"],["r","region"],["z","przesiadki"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
  if(P.get("wszystkie")==="1")$("a").checked=true;
- ["q","o","k","n","r","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=60;run();}));
- $("more").onclick=()=>{shown+=60;run();};
+ ["q","o","k","n","r","z","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=START;run();}));
+ $("more").onclick=()=>{shown+=START;run();};
  run();
 }
 function run(){
- const q=norm($("q").value),o=$("o").value,k=$("k").value,n=$("n").value,r=$("r").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
+ const q=norm($("q").value),o=$("o").value,k=$("k").value,n=$("n").value,r=$("r").value,z=$("z").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
  const P=new URLSearchParams();if($("q").value)P.set("q",$("q").value);if(o)P.set("skad",o);if(k)P.set("kiedy",k);if(n)P.set("dni",n);
- if(r)P.set("region",r);if(x)P.set("max",x);if(s!=="price")P.set("sort",s);if(all)P.set("wszystkie","1");
+ if(r)P.set("region",r);if(z)P.set("przesiadki",z);if(x)P.set("max",x);if(s!=="price")P.set("sort",s);if(all)P.set("wszystkie","1");
  history.replaceState(null,"",location.pathname+(P.toString()?"?"+P:""));
  let ev=null;if(k.startsWith("ev:"))ev=D.ev.find(e=>e.k===k);
  const today=new Date().toISOString().slice(0,10);
  let res=D.t.filter(t=>{
-  const [to,td,a,b,p]=t;if(a<today)return false;
+  const [to,td,a,b,p,tr]=t;if(a<today)return false;
+  if(z!==""&&tr>+z)return false;
   if(o&&to!==o)return false;if(x&&p>x)return false;
   const di=D.d[td];if(!di)return false;if(r&&di[3]!==r)return false;
   if(q&&!D.idx[td].includes(q))return false;
@@ -216,11 +224,11 @@ function run(){
   return '<div class="card"><div class="route">'+D.o[to][0]+' → '+di[0]+'</div><div class="price">'+fmt(p)+'</div>'
   +'<div class="meta">📅 '+DAYS[dt(a).getDay()]+' '+a.slice(8,10)+'.'+a.slice(5,7)+' – '+DAYS[dt(b).getDay()]+' '+b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(0,4)+' · '+nd+' dni</div>'
   +'<div class="meta">'+(tr===0?'🛫 bez przesiadek':'🔁 przesiadki: '+tr)+'</div>'
-  +'<a class="go" href="'+link(path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'
-  +(pg?'<a href="../'+pg+'">Więcej terminów →</a>':'')+'</div>';}).join("");
+  +'<a class="go" href="'+link(path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'+kiwi(to,td,a,b)
+  +(pg?'<a href="__ROOT__'+pg+'">Więcej terminów →</a>':'')+'</div>';}).join("");
  $("more").hidden=res.length<=shown;
 }
-fetch("../data/search.json").then(r=>r.json()).then(d=>{D=d;init();}).catch(()=>{$("count").textContent="Nie udało się wczytać danych.";});
+fetch("__ROOT__data/search.json").then(r=>r.json()).then(d=>{D=d;init();}).catch(()=>{$("count").textContent="Nie udało się wczytać danych.";});
 })();
 </script>"""
 
@@ -250,6 +258,8 @@ const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 const isWeekend=(a,b)=>{const w1=dt(a).getDay(),w2=dt(b).getDay(),n=days(a,b);return [4,5,6].includes(w1)&&[0,1].includes(w2)&&n>=1&&n<=4;};
 const lenOk=(v,a,b)=>{const n=days(a,b);if(!v)return true;if(v==="weekend")return isWeekend(a,b);if(v==="tydzien")return n>=5&&n<=9;return n>=10&&n<=30;};
 const link=path=>{const u="https://www.aviasales.com"+path;return D.tpl?D.tpl.replace("{u}",encodeURIComponent(u)):u+(u.includes("?")?"&":"?")+"marker="+D.mk;};
+const kiwi=(o,d,a,b)=>{if(!D.kt)return "";const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+a+"&return="+b;
+ return '<a class="kiwi" href="'+D.kt.replace("{u}",encodeURIComponent(u))+'" rel="nofollow sponsored" target="_blank">🥝 Porównaj ceny na Kiwi →</a>';};
 const country=cc=>{try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}};
 function questions(){
  const o=[["","🌍 Obojętnie"]].concat(Object.entries(D.o).map(([k,v])=>[k,"✈️ "+v[0]]));
@@ -315,7 +325,7 @@ function results(){
   +'<div class="meta">🌡 ok. '+x.temp+'°C w dzień w '+MON_LOC[m]+'</div>'
   +'<div class="meta">📅 '+DAYS[dt(x.a).getDay()]+' '+x.a.slice(8,10)+'.'+x.a.slice(5,7)+' – '+DAYS[dt(x.b).getDay()]+' '+x.b.slice(8,10)+'.'+x.b.slice(5,7)+' · '+days(x.a,x.b)+' dni · '+(x.tr===0?'bez przesiadek':'przesiadki: '+x.tr)+'</div>'
   +'<div class="meta">✅ '+why(x)+'</div>'
-  +'<a class="go" href="'+link(x.path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'
+  +'<a class="go" href="'+link(x.path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'+kiwi(x.o,x.d,x.a,x.b)
   +(pg?'<a href="../'+pg+'">Więcej terminów →</a>':'')+'</div>';};
  const note=relax>0?'<p class="note">Nie było idealnego dopasowania, więc trochę poluzowaliśmy '+["","długość wyjazdu","termin","budżet"][Math.min(relax,3)]+'.</p>':'';
  $("qres").innerHTML=res.length?('<h2>✨ Nasze propozycje dla Ciebie</h2>'+note
@@ -445,13 +455,19 @@ def route_card(cfg, o, d, t, link, href=None, drop=None):
 <div class="price">{pln(t['price'])}</div>
 <div class="meta">📅 {esc(dates_txt(t))}</div>
 <div class="meta">{'🛫 bez przesiadek' if t.get('transfers') == 0 else f"🔁 przesiadki: {t.get('transfers', '?')}"}</div>
-<a class="go" href="{esc(link)}" rel="nofollow sponsored">Sprawdź lot →</a>{more}
+<a class="go" href="{esc(link)}" rel="nofollow sponsored">Sprawdź lot →</a>{kiwi_btn(cfg, o, d, t)}{more}
 </div>"""
+
+
+def kiwi_btn(cfg, o, d, t):
+    k = cfg.get("kiwi_for") and cfg["kiwi_for"](o, d, t)
+    return f'<a class="kiwi" href="{esc(k)}" rel="nofollow sponsored">🥝 Porównaj ceny na Kiwi →</a>' if k else ""
 
 
 def extras_html(cfg, o, d, t):
     items = [f'<a href="{esc(link)}" rel="nofollow sponsored">{esc(label)}</a>'
-             for label, link in cfg["pick_extras"](cfg["extra_urls"](d, t, o), cfg["links"])]
+             for label, link in cfg["pick_extras"](cfg["extra_urls"](d, t, o), cfg["links"])
+             if not ("Kiwi" in label and cfg.get("kiwi_tpl"))]
     if not items:
         return ""
     return '<h2>Przyda się w podróży</h2><div class="extras">' + "".join(items) + "</div>"
@@ -521,7 +537,9 @@ def build(history, cfg):
             rows.append(f"<tr{cls}><td>{MONTHS_NOM[int(m) - 1].capitalize()} {y}</td>"
                         f"<td><b>{pln(t['price'])}</b></td><td>{esc(dates_txt(t))}</td>"
                         f"<td class='hide-m'>{'bez przesiadek' if t.get('transfers') == 0 else t.get('transfers', '?')}</td>"
-                        f'<td><a href="{esc(link_for(t))}" rel="nofollow sponsored">Sprawdź →</a></td></tr>')
+                        f'<td><a href="{esc(link_for(t))}" rel="nofollow sponsored">Sprawdź →</a>'
+                        + (f'<br><a class="note" href="{esc(cfg["kiwi_for"](o, d, t))}" rel="nofollow sponsored">🥝 Kiwi</a>'
+                           if cfg.get("kiwi_tpl") else "") + '</td></tr>')
         bm = int(best["month"][5:7]) - 1
         intro = (f"Najtańszy lot na trasie {esc(pair)} w najbliższych miesiącach kosztuje od "
                  f"<b>{pln(best['price'])}</b> (termin: {esc(dates_txt(best))}).")
@@ -657,12 +675,13 @@ gdy cena spada o 30% lub więcej.</p>"""
     search_data = {
         "o": {o: [city(o), frm_of(o)] for o in origins},
         "d": dest_info, "ev": ev_data, "m": months_data, "t": rows, "p": page_paths,
-        "tpl": cfg.get("link_tpl") or "", "mk": str(cfg.get("marker") or ""),
+        "tpl": cfg.get("link_tpl") or "", "kt": cfg.get("kiwi_tpl") or "", "mk": str(cfg.get("marker") or ""),
     }
     (out / "data").mkdir(exist_ok=True)
     (out / "data" / "search.json").write_text(json.dumps(search_data, ensure_ascii=False, separators=(",", ":")),
                                               encoding="utf-8")
-    body = SEARCH_BODY.replace("{TG}", esc(cfg["telegram"]))
+    body = (SEARCH_HERO + SEARCH_BODY).replace("{TG}", esc(cfg["telegram"])).replace("__ROOT__", "../")
+    body = body.replace("__SHOWN__", "60").replace("__QUICK__", "")
     info_file = Path(__file__).resolve().parent / "dest_info.json"
     info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.exists() else {}
     info = {k: v for k, v in info.items() if not k.startswith("_")}
@@ -679,38 +698,28 @@ gdy cena spada o 30% lub więcej.</p>"""
                                     href=route_path(x["o"], x["d"]).replace("index.html", ""),
                                     drop=x.get("drop"))
                          for x in deals if (x["t"].get("departure_at") or "")[:10] >= date.today().isoformat())
-    top = sorted(cheapest_by_route.items(), key=lambda x: x[1]["price"])
-    by_region = {}
-    for (o, d), t in top:
-        reg = cfg["region"](d) or "Inne"
-        if len(by_region.setdefault(reg, [])) < 8 and all(dd != d for _, dd, _ in by_region[reg]):
-            by_region[reg].append((o, d, t))
-    region_html = ""
-    for reg in region_order:
-        if reg in by_region:
-            region_html += f"<h2>{region_name.get(reg, reg)}: najtańsze teraz</h2><div class='grid'>" + "".join(
-                route_card(cfg, o, d, t, link_for(t), href=route_path(o, d).replace("index.html", ""))
-                for o, d, t in by_region[reg]) + "</div><br>"
-
-    origin_tiles = ""
-    for o in origins:
-        prices = [t["price"] for (oo, _d), t in cheapest_by_route.items() if oo == o]
-        sub = f"{len(prices)} kierunków · od {pln(min(prices))}" if prices else "wkrótce"
-        origin_tiles += tile(f'{slug(frm_of(o))}/', "✈️", city(o), sub)
     n_dest = len({d for (_o, d) in cheapest_by_route})
+    ev_tiles = "".join(
+        tile(f'?kiedy={esc(k)}#szukaj', l["emoji"], l["name"], f"od {pln(min(i['t']['price'] for i in l['items']))}")
+        for k, l in sorted(lists.items(), key=lambda x: x[1]["sort"]) if l["kind"] == "event")
+    origin_pills = "".join(f'<a href="{slug(frm_of(o))}/">✈️ Loty {esc(frm_of(o))}</a>' for o in origins)
+    quick = "".join(f'<a href="?kiedy={esc(k)}#szukaj">{esc(l["emoji"])} {esc(l["name"])}</a>'
+                    for k, l in sorted(lists.items(), key=lambda x: x[1]["sort"]) if l["kind"] == "event")
+    quick_html = (f'<div class="pills"><b style="margin-right:6px">🎉 Wydarzenia:</b>{quick}'
+                  f'<a href="./#szukaj">✖ Wyczyść</a></div>') if quick else ""
+    search_part = SEARCH_BODY.replace("{TG}", esc(cfg["telegram"])).replace("__ROOT__", "")
+    search_part = search_part.replace("__SHOWN__", "12").replace("__QUICK__", quick_html)
+    search_part = search_part.replace('<section style="padding-top:0">', '<section style="padding-top:0" id="szukaj">', 1)
     body = f"""<div class="hero"><div class="wrap"><h1>Tanie loty z Polski – {SITE_NAME}</h1>
-<p>{TAGLINE} · {n_dest} kierunków</p>
-<form class="hs" action="szukaj/" method="get"><input name="q" placeholder="Dokąd lecisz? np. Budapeszt, Grecja, Bali" aria-label="Dokąd">
-<button type="submit">🔍 Szukaj</button></form>
-<p style="margin-top:14px"><a class="btn" href="szukaj/">Wyszukiwarka z filtrami</a>
-<a class="btn" style="margin-left:8px" href="https://t.me/{esc(cfg['telegram'])}" rel="nofollow">🔔 Alerty na Telegramie</a></p></div></div>
-<section><div class="wrap"><h2>✈️ Skąd lecisz?</h2><div class="tiles">{origin_tiles}</div></div></section>
+<p>{TAGLINE} · {n_dest} kierunków. Wybierz filtry i znajdź swój lot.</p></div></div>
+{search_part}
 <section><div class="wrap"><div class="tg" style="background:#fef9c3">
 <div><b>🤔 Nie wiesz, dokąd lecieć?</b><br><span class="note">Odpowiedz na 5 krótkich pytań – dobierzemy kierunek, pogodę i najtańszy lot.</span></div>
 <a class="btn dark" href="pomysl/">Znajdź pomysł na wyjazd</a></div></div></section>
-<section class="alt"><div class="wrap"><h2>🗓 Kiedy?</h2>{kiedy_html("")}</div></section>
 {f'<section><div class="wrap"><h2>🔥 Najnowsze okazje</h2><div class="grid">{deal_cards}</div></div></section>' if deal_cards else ''}
-<section><div class="wrap">{region_html}</div></section>{airhelp_box(cfg)}{tg_box(cfg)}"""
+{airhelp_box(cfg)}
+<section><div class="wrap"><h2>Loty z Twojego miasta</h2><div class="pills">{origin_pills}</div>
+<div class="pills"><a href="kiedy/">🗓 Wszystkie terminy: miesiące, weekendy, wydarzenia</a></div></div></section>"""
     write("index.html", f"{SITE_NAME} – tanie loty z Polski, alerty i okazje",
           f"Tanie loty z Polski, Pragi, Berlina i okolic do {n_dest} kierunków. "
           "Okazje na ferie, majówkę, weekendy – ceny sprawdzane codziennie.", body, 0)
