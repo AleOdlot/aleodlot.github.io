@@ -208,7 +208,12 @@ function init(){
  const pills=[...document.querySelectorAll("a[data-ev]")];
  const mark=()=>pills.forEach(a=>a.classList.toggle("on",!!a.dataset.ev&&a.dataset.ev===$("k").value));
  pills.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const v=a.dataset.ev;
-  $("k").value=($("k").value===v?"":v);mark();shown=START;run();}));
+  const on=v&&$("k").value!==v,ev=on&&D.ev.find(x=>x.k===v);
+  $("k").value=on?v:"";$("m").value="";
+  $("od").value=ev?ev.dep[0]:"";$("do").value=ev?ev.ret[1]:"";
+  mark();shown=START;run();
+  if(ev&&($("res").getBoundingClientRect().top<0))$("count").scrollIntoView({behavior:"smooth"});}));
+ ["m","od","do"].forEach(id=>$(id).addEventListener("change",()=>{if($("k").value){$("k").value="";mark();}}));
  mark();
  ["q","o","k","m","od","do","n","r","z","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=START;run();}));
  $("more").onclick=()=>{shown+=START;run();};
@@ -358,6 +363,10 @@ fetch("../data/search.json").then(r=>r.json()).then(d=>{D=d;show();}).catch(()=>
 </script>"""
 
 
+import hashlib
+CSS_VER = hashlib.md5(CSS.encode()).hexdigest()[:8]
+
+
 def page(cfg, path, title, description, body, depth):
     root = "../" * depth
     tg = cfg["telegram"]
@@ -374,7 +383,7 @@ def page(cfg, path, title, description, body, depth):
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 <meta name="theme-color" content="#4f46e5">
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="stylesheet" href="{root}assets/style.css?v={CSS_VER}">
 </head><body>
 <header class="top"><div class="wrap">
 <a class="logo" href="{root}">Ale<span>Odlot</span><i style="font-style:normal"> ✈️</i></a>
