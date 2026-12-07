@@ -132,6 +132,10 @@ padding:18px 22px;border-radius:16px;background:linear-gradient(120deg,#7c3aed,#
 .quizcta b{font-size:22px;display:block}.quizcta span{opacity:.92}.quizcta em{font-style:normal;background:#fff;color:#7c3aed;
 padding:10px 16px;border-radius:999px;font-weight:700;white-space:nowrap}
 .filters .wide{grid-column:1/-1}
+.card{position:relative}.card .route a{color:inherit;text-decoration:none}
+.card .route a::after{content:"";position:absolute;inset:0;border-radius:16px}
+.card a:not(.rl),.card button{position:relative;z-index:1;align-self:flex-start}
+.card:has(.rl):hover{border-color:#a5b4fc;box-shadow:0 6px 20px #4f46e522}
 .flag{width:22px;height:16px;border-radius:3px;vertical-align:-2px;margin-left:6px;box-shadow:0 0 0 1px #0001}
 .deal{display:inline-block;background:#dcfce7;color:#15803d;font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;margin-bottom:4px}
 .share{background:none;border:0;padding:0;margin-top:2px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-align:left}
@@ -250,11 +254,11 @@ function run(){
   const [to,td,a,b,p,tr,path,dc]=t,di=D.d[td],nd=days(a,b),pg=D.p[to+"-"+td];
   const dt2=a.slice(8,10)+'.'+a.slice(5,7)+'–'+b.slice(8,10)+'.'+b.slice(5,7);
   return '<div class="card">'+(dc>=10?'<span class="deal">🔥 '+dc+'% taniej niż zwykle</span>':'')
-  +'<div class="route">'+D.o[to][0]+' → '+di[0]+flag(di[2])+'</div><div class="price">'+fmt(p)+'</div>'
+  +'<div class="route">'+(pg?'<a class="rl" href="__ROOT__'+pg+'">':'')+D.o[to][0]+' → '+di[0]+(pg?'</a>':'')+flag(di[2])+'</div><div class="price">'+fmt(p)+'</div>'
   +'<div class="meta">📅 '+DAYS[dt(a).getDay()]+' '+a.slice(8,10)+'.'+a.slice(5,7)+' – '+DAYS[dt(b).getDay()]+' '+b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(0,4)+' · '+nd+' dni</div>'
   +'<div class="meta">'+(tr===0?'🛫 bez przesiadek':'🔁 przesiadki: '+tr)+'</div>'
   +'<a class="go" href="'+link(path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'+kiwi(to,td,a,b)
-  +(pg?'<a href="__ROOT__'+pg+'">Więcej terminów →</a>':'')
+  +(pg?'<a href="__ROOT__'+pg+'">📊 Ceny i terminy →</a>':'')
   +'<button class="share" data-t="'+esc('✈️ '+D.o[to][0]+' → '+di[0]+' za '+fmt(p)+' ('+dt2+')')+'" data-u="__ROOT__'+(pg||'')+'">📤 Wyślij znajomemu</button></div>';}).join("");
  $("more").hidden=res.length<=shown;
 }
@@ -348,7 +352,7 @@ function results(){
  const why=x=>{const r=[];r.push(TYPES[ans.t].slice(2));if(ans.t==="p"||x.temp>=20)r.push("ok. "+x.temp+"°C");
    if(+ans.b&&x.p<=+ans.b)r.push("w budżecie");return r.join(" · ");};
  const card=(x,big)=>{const inf=INFO[x.d],di=D.d[x.d]||[x.d],m=+x.a.slice(5,7)-1,pg=D.p[x.o+"-"+x.d];
-  return '<div class="card'+(big?' big':'')+'"><div class="route">'+D.o[x.o][0]+' → '+di[0]
+  return '<div class="card'+(big?' big':'')+'"><div class="route">'+(pg?'<a class="rl" href="../'+pg+'">':'')+D.o[x.o][0]+' → '+di[0]+(pg?'</a>':'')
   +(country(di[2])&&country(di[2])!==di[0]?' <span class="note">('+country(di[2])+')</span>':'')+'</div>'
   +'<div class="price">'+fmt(x.p)+'</div>'
   +'<p style="margin:4px 0">'+inf.opis+'</p>'
@@ -356,7 +360,7 @@ function results(){
   +'<div class="meta">📅 '+DAYS[dt(x.a).getDay()]+' '+x.a.slice(8,10)+'.'+x.a.slice(5,7)+' – '+DAYS[dt(x.b).getDay()]+' '+x.b.slice(8,10)+'.'+x.b.slice(5,7)+' · '+days(x.a,x.b)+' dni · '+(x.tr===0?'bez przesiadek':'przesiadki: '+x.tr)+'</div>'
   +'<div class="meta">✅ '+why(x)+'</div>'
   +'<a class="go" href="'+link(x.path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'+kiwi(x.o,x.d,x.a,x.b)
-  +(pg?'<a href="../'+pg+'">Więcej terminów →</a>':'')+'</div>';};
+  +(pg?'<a href="../'+pg+'">📊 Ceny i terminy →</a>':'')+'</div>';};
  const note=relax>0?'<p class="note">Nie było idealnego dopasowania, więc trochę poluzowaliśmy '+["","długość wyjazdu","termin","budżet"][Math.min(relax,3)]+'.</p>':'';
  $("qres").innerHTML=res.length?('<h2>✨ Nasze propozycje dla Ciebie</h2>'+note
    +'<div class="grid">'+res.slice(0,3).map(x=>card(x,true)).join("")+'</div>'
@@ -512,10 +516,10 @@ def route_card(cfg, o, d, t, link, href=None, drop=None):
     if drop is None:
         drop = cfg.get("disc", lambda *a: 0)(o, d, t)
     badge = f'<span class="deal">🔥 {drop:.0%} taniej niż zwykle</span>' if drop and drop >= 0.1 else ""
-    more = f'<a href="{href}">Więcej terminów →</a>' if href else ""
+    more = f'<a href="{href}">📊 Ceny i terminy →</a>' if href else ""
     share = share_btn(f"✈️ {city(o)} → {city(d)} za {pln(t['price'])} ({dates_txt(t)})", href or "")
     return f"""<div class="card">{badge}
-<div class="route">{esc(city(o))} → {esc(city(d))}{flag(cfg, d)}</div>
+<div class="route">{f'<a class="rl" href="{href}">' if href else ""}{esc(city(o))} → {esc(city(d))}{"</a>" if href else ""}{flag(cfg, d)}</div>
 <div class="price">{pln(t['price'])}</div>
 <div class="meta">📅 {esc(dates_txt(t))}</div>
 <div class="meta">{'🛫 bez przesiadek' if t.get('transfers') == 0 else f"🔁 przesiadki: {t.get('transfers', '?')}"}</div>
