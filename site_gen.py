@@ -132,6 +132,15 @@ padding:18px 22px;border-radius:16px;background:linear-gradient(120deg,#7c3aed,#
 .quizcta b{font-size:22px;display:block}.quizcta span{opacity:.92}.quizcta em{font-style:normal;background:#fff;color:#7c3aed;
 padding:10px 16px;border-radius:999px;font-weight:700;white-space:nowrap}
 .filters .wide{grid-column:1/-1}
+.flag{width:22px;height:16px;border-radius:3px;vertical-align:-2px;margin-left:6px;box-shadow:0 0 0 1px #0001}
+.deal{display:inline-block;background:#dcfce7;color:#15803d;font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;margin-bottom:4px}
+.share{background:none;border:0;padding:0;margin-top:2px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.share:hover{color:var(--ink)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px;margin:10px 0 4px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--muted)}
+.chart i{display:block;width:100%;max-width:46px;background:#c7d2fe;border-radius:8px 8px 3px 3px;margin:4px 0}
+.chart .min i{background:linear-gradient(#7c3aed,#db2777)}.chart .min b{color:#7c3aed}
+.chart b{font-size:12px;color:var(--ink);white-space:nowrap}
 .pills a.on{background:#4f46e5;color:#fff;border-color:#4f46e5}.chk{flex-direction:row!important;align-items:center;gap:8px!important}
 #count{color:var(--muted);margin:0 0 12px}#more{margin:16px auto;display:block}
 .quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:-40px 0 20px;position:relative}
@@ -155,8 +164,6 @@ SEARCH_BODY = r"""<section style="padding-top:0"><div class="wrap">
 <label class="wide">Dokąd? (miasto albo kraj)<input id="q" list="dl" placeholder="np. Budapeszt, Grecja, Bali" autocomplete="off"><datalist id="dl"></datalist></label>
 <label>Skąd<select id="o"><option value="">Wszystkie lotniska</option></select></label>
 <label>Miesiąc<select id="m"><option value="">Dowolny</option></select></label>
-<label>Wylot od<input id="od" type="date"></label>
-<label>Powrót do<input id="do" type="date"></label>
 <label>Ile dni<select id="n"><option value="">Dowolnie</option><option value="weekend">Weekend (2–4 dni)</option>
 <option value="tydzien">Tydzień (5–9 dni)</option><option value="dluzej">Dłużej (10+ dni)</option></select></label>
 <label>Region<select id="r"><option value="">Cały świat</option><option>Europa</option><option>Azja</option>
@@ -164,8 +171,8 @@ SEARCH_BODY = r"""<section style="padding-top:0"><div class="wrap">
 <label>Przesiadki<select id="z"><option value="">Dowolnie</option><option value="0">Bez przesiadek</option>
 <option value="1">Maks. 1 przesiadka</option><option value="2">Maks. 2 przesiadki</option></select></label>
 <label>Cena do (zł)<input id="x" type="number" min="0" step="50" placeholder="bez limitu"></label>
-<label>Sortuj<select id="s"><option value="price">Od najtańszych</option><option value="date">Od najbliższych</option></select></label>
-<label class="chk"><input id="a" type="checkbox"> Pokaż wszystkie terminy</label>
+<label>Sortuj<select id="s"><option value="deal">🔥 Okazje</option><option value="price">Od najtańszych</option><option value="date">Od najbliższych</option></select></label>
+<input id="a" type="checkbox" hidden>
 </div>
 <a class="quizcta" href="__ROOT__pomysl/"><div><b>🤔 Nie wiesz, dokąd lecieć?</b><span>Odpowiedz na 5 krótkich pytań – dobierzemy kierunek, pogodę i najtańszy lot.</span></div><em>Znajdź pomysł →</em></a>
 __QUICK__<p id="count">Wczytuję loty…</p>
@@ -191,6 +198,8 @@ function isWeekend(a,b){const w1=dt(a).getDay(),w2=dt(b).getDay(),n=days(a,b);re
 function lenOk(v,a,b){const n=days(a,b);if(!v)return true;if(v==="weekend")return isWeekend(a,b);if(v==="tydzien")return n>=5&&n<=9;return n>=10&&n<=30;}
 function link(path){const u="https://www.aviasales.com"+path;
  if(D.tpl)return D.tpl.replace("{u}",encodeURIComponent(u));return u+(u.includes("?")?"&":"?")+"marker="+D.mk;}
+function flag(cc){return cc&&cc.length===2?'<img class="flag" src="https://flagcdn.com/w40/'+cc.toLowerCase()+'.png" alt="" width="22" height="16" loading="lazy">':'';}
+function esc(x){return String(x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 function kiwi(o,d,a,b){if(!D.kt)return "";const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+a+"&return="+b;
  return '<a class="kiwi" href="'+D.kt.replace("{u}",encodeURIComponent(u))+'" rel="nofollow sponsored" target="_blank">🥝 Porównaj ceny na Kiwi →</a>';}
 function countryName(cc){try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}}
@@ -202,27 +211,25 @@ function init(){
  Object.entries(D.d).forEach(([c,v])=>{const cn=countryName(v[2]);D.idx[c]=norm([v[0],v[1],c,cn].join(" | "));names.add(v[0]);if(cn)names.add(cn);});
  const dl=$("dl");[...names].sort((a,b)=>a.localeCompare(b,"pl")).forEach(n=>{const op=document.createElement("option");op.value=n;dl.appendChild(op);});
  const P=new URLSearchParams(location.search);
- [["q","q"],["o","skad"],["k","kiedy"],["m","miesiac"],["od","od"],["do","do"],["n","dni"],["r","region"],["z","przesiadki"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
+ [["q","q"],["o","skad"],["k","kiedy"],["m","miesiac"],["n","dni"],["r","region"],["z","przesiadki"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
  const kk=P.get("kiedy")||"";if(kk.startsWith("m:")){$("m").value=kk.slice(2);$("k").value="";}
  if(P.get("wszystkie")==="1")$("a").checked=true;
  const pills=[...document.querySelectorAll("a[data-ev]")];
  const mark=()=>pills.forEach(a=>a.classList.toggle("on",!!a.dataset.ev&&a.dataset.ev===$("k").value));
  pills.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const v=a.dataset.ev;
-  const on=v&&$("k").value!==v,ev=on&&D.ev.find(x=>x.k===v);
-  $("k").value=on?v:"";$("m").value="";
-  $("od").value=ev?ev.dep[0]:"";$("do").value=ev?ev.ret[1]:"";
-  mark();shown=START;run();
-  if(ev&&($("res").getBoundingClientRect().top<0))$("count").scrollIntoView({behavior:"smooth"});}));
- ["m","od","do"].forEach(id=>$(id).addEventListener("change",()=>{if($("k").value){$("k").value="";mark();}}));
+  const on=v&&$("k").value!==v;
+  $("k").value=on?v:"";if(on)$("m").value="";
+  mark();shown=START;run();}));
+ ["m"].forEach(id=>$(id).addEventListener("change",()=>{if($("k").value){$("k").value="";mark();}}));
  mark();
- ["q","o","k","m","od","do","n","r","z","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=START;run();}));
+ ["q","o","k","m","n","r","z","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=START;run();}));
  $("more").onclick=()=>{shown+=START;run();};
  run();
 }
 function run(){
- const q=norm($("q").value),o=$("o").value,k=$("k").value,mo=$("m").value,od=$("od").value,dd=$("do").value,n=$("n").value,r=$("r").value,z=$("z").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
- const P=new URLSearchParams();if($("q").value)P.set("q",$("q").value);if(o)P.set("skad",o);if(k)P.set("kiedy",k);if(mo)P.set("miesiac",mo);if(od)P.set("od",od);if(dd)P.set("do",dd);if(n)P.set("dni",n);
- if(r)P.set("region",r);if(z)P.set("przesiadki",z);if(x)P.set("max",x);if(s!=="price")P.set("sort",s);if(all)P.set("wszystkie","1");
+ const q=norm($("q").value),o=$("o").value,k=$("k").value,mo=$("m").value,n=$("n").value,r=$("r").value,z=$("z").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
+ const P=new URLSearchParams();if($("q").value)P.set("q",$("q").value);if(o)P.set("skad",o);if(k)P.set("kiedy",k);if(mo)P.set("miesiac",mo);if(n)P.set("dni",n);
+ if(r)P.set("region",r);if(z)P.set("przesiadki",z);if(x)P.set("max",x);if(s!=="deal")P.set("sort",s);if(all)P.set("wszystkie","1");
  history.replaceState(null,"",location.pathname+(P.toString()?"?"+P:""));
  let ev=null;if(k.startsWith("ev:"))ev=D.ev.find(e=>e.k===k);
  const today=new Date().toISOString().slice(0,10);
@@ -234,19 +241,21 @@ function run(){
   if(q&&!D.idx[td].includes(q))return false;
   if(ev&&!(a>=ev.dep[0]&&a<=ev.dep[1]&&b>=ev.ret[0]&&b<=ev.ret[1]))return false;
   if(mo&&a.slice(0,7)!==mo)return false;
-  if(od&&a<od)return false;if(dd&&b>dd)return false;
   return lenOk(n,a,b);
  });
- res.sort((u,v)=>s==="date"?(u[2]<v[2]?-1:u[2]>v[2]?1:u[4]-v[4]):u[4]-v[4]);
+ res.sort((u,v)=>s==="date"?(u[2]<v[2]?-1:u[2]>v[2]?1:u[4]-v[4]):s==="deal"?((v[7]>=10?v[7]:0)-(u[7]>=10?u[7]:0)||u[4]-v[4]):u[4]-v[4]);
  if(!all){const seen=new Set();res=res.filter(t=>{const key=t[0]+t[1];if(seen.has(key))return false;seen.add(key);return true;});}
  $("count").textContent=res.length?("Znaleziono: "+res.length+(all?" terminów":" połączeń (najtańszy termin dla każdego)")):"Brak lotów dla tych filtrów – spróbuj poluzować filtry.";
  $("res").innerHTML=res.slice(0,shown).map(t=>{
-  const [to,td,a,b,p,tr,path]=t,di=D.d[td],nd=days(a,b),pg=D.p[to+"-"+td];
-  return '<div class="card"><div class="route">'+D.o[to][0]+' → '+di[0]+'</div><div class="price">'+fmt(p)+'</div>'
+  const [to,td,a,b,p,tr,path,dc]=t,di=D.d[td],nd=days(a,b),pg=D.p[to+"-"+td];
+  const dt2=a.slice(8,10)+'.'+a.slice(5,7)+'–'+b.slice(8,10)+'.'+b.slice(5,7);
+  return '<div class="card">'+(dc>=10?'<span class="deal">🔥 '+dc+'% taniej niż zwykle</span>':'')
+  +'<div class="route">'+D.o[to][0]+' → '+di[0]+flag(di[2])+'</div><div class="price">'+fmt(p)+'</div>'
   +'<div class="meta">📅 '+DAYS[dt(a).getDay()]+' '+a.slice(8,10)+'.'+a.slice(5,7)+' – '+DAYS[dt(b).getDay()]+' '+b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(0,4)+' · '+nd+' dni</div>'
   +'<div class="meta">'+(tr===0?'🛫 bez przesiadek':'🔁 przesiadki: '+tr)+'</div>'
   +'<a class="go" href="'+link(path)+'" rel="nofollow sponsored" target="_blank">Sprawdź lot →</a>'+kiwi(to,td,a,b)
-  +(pg?'<a href="__ROOT__'+pg+'">Więcej terminów →</a>':'')+'</div>';}).join("");
+  +(pg?'<a href="__ROOT__'+pg+'">Więcej terminów →</a>':'')
+  +'<button class="share" data-t="'+esc('✈️ '+D.o[to][0]+' → '+di[0]+' za '+fmt(p)+' ('+dt2+')')+'" data-u="__ROOT__'+(pg||'')+'">📤 Wyślij znajomemu</button></div>';}).join("");
  $("more").hidden=res.length<=shown;
 }
 fetch("__ROOT__data/search.json").then(r=>r.json()).then(d=>{D=d;init();}).catch(()=>{$("count").textContent="Nie udało się wczytać danych.";});
@@ -387,7 +396,7 @@ def page(cfg, path, title, description, body, depth):
 </head><body>
 <header class="top"><div class="wrap">
 <a class="logo" href="{root}">Ale<span>Odlot</span><i style="font-style:normal"> ✈️</i></a>
-<nav class="nav"><a href="{root}szukaj/">🔍 Szukaj</a><a href="{root}kiedy/">Kiedy?</a><a href="{root}jak-dlugo/weekend/">Weekendy</a>
+<nav class="nav"><a href="{root}szukaj/">🔍 Szukaj</a><a href="{root}pomysl/">💡 Pomysł</a>
 <a href="https://t.me/{esc(tg)}" rel="nofollow">Telegram</a></nav>
 </div></header>
 {body}
@@ -398,6 +407,10 @@ Ceny pochodzą z wyszukiwań z ostatnich 48 h i mogą się zmienić – zawsze s
 Ty nie płacisz nic więcej.</p>
 <p>Aktualizacja: {datetime.now().strftime("%d.%m.%Y %H:%M")}</p>
 </div></footer>
+<script>document.addEventListener("click",e=>{{const b=e.target.closest(".share");if(!b)return;e.preventDefault();
+const u=new URL(b.dataset.u||location.href,location.href).href,t=b.dataset.t;
+if(navigator.share){{navigator.share({{title:"AleOdlot",text:t,url:u}}).catch(()=>{{}});}}
+else{{window.open("https://wa.me/?text="+encodeURIComponent(t+" "+u),"_blank");}}}});</script>
 </body></html>"""
 
 
@@ -484,16 +497,29 @@ def quick_pills(lists):
             f'<a href="#szukaj" data-ev="">✖ Wyczyść</a></div>')
 
 
+def flag(cfg, d):
+    cc = (cfg["geo_country"](d) or "").lower()
+    return (f'<img class="flag" src="https://flagcdn.com/w40/{cc}.png" alt="" width="22" height="16" loading="lazy">'
+            if len(cc) == 2 else "")
+
+
+def share_btn(text, url):
+    return f'<button class="share" data-t="{esc(text)}" data-u="{esc(url)}">📤 Wyślij znajomemu</button>'
+
+
 def route_card(cfg, o, d, t, link, href=None, drop=None):
     city = cfg["city"]
-    badge = f'<span class="badge">−{drop:.0%}</span>' if drop and drop >= 0.05 else ""
+    if drop is None:
+        drop = cfg.get("disc", lambda *a: 0)(o, d, t)
+    badge = f'<span class="deal">🔥 {drop:.0%} taniej niż zwykle</span>' if drop and drop >= 0.1 else ""
     more = f'<a href="{href}">Więcej terminów →</a>' if href else ""
+    share = share_btn(f"✈️ {city(o)} → {city(d)} za {pln(t['price'])} ({dates_txt(t)})", href or "")
     return f"""<div class="card">{badge}
-<div class="route">{esc(city(o))} → {esc(city(d))}</div>
+<div class="route">{esc(city(o))} → {esc(city(d))}{flag(cfg, d)}</div>
 <div class="price">{pln(t['price'])}</div>
 <div class="meta">📅 {esc(dates_txt(t))}</div>
 <div class="meta">{'🛫 bez przesiadek' if t.get('transfers') == 0 else f"🔁 przesiadki: {t.get('transfers', '?')}"}</div>
-<a class="go" href="{esc(link)}" rel="nofollow sponsored">Sprawdź lot →</a>{kiwi_btn(cfg, o, d, t)}{more}
+<a class="go" href="{esc(link)}" rel="nofollow sponsored">Sprawdź lot →</a>{kiwi_btn(cfg, o, d, t)}{more}{share}
 </div>"""
 
 
@@ -511,7 +537,35 @@ def extras_html(cfg, o, d, t):
     return '<h2>Przyda się w podróży</h2><div class="extras">' + "".join(items) + "</div>"
 
 
+def price_chart(tickets, best):
+    """Słupki: najtańsza cena w kolejnych miesiącach (najtańszy miesiąc wyróżniony)."""
+    ts = sorted(tickets, key=lambda x: x["month"])
+    if len(ts) < 2:
+        return ""
+    top = max(x["price"] for x in ts)
+    bars = "".join(
+        f'<div class="{"min" if x is best else ""}"><b>{int(round(x["price"]))}</b>'
+        f'<i style="height:{max(8, round(x["price"] / top * 100))}%"></i>'
+        f'{MONTHS_NOM[int(x["month"][5:7]) - 1][:3]}</div>' for x in ts)
+    return f'<h2>📊 Ceny w kolejnych miesiącach (zł)</h2><div class="chart">{bars}</div>'
+
+
+def make_disc(history):
+    """Ile taniej niż zwykle (mediana cen tej trasy w tym miesiącu z poprzednich dni)."""
+    px = history.get("px", {})
+
+    def disc(o, d, t):
+        month = t.get("month") or (t.get("departure_at") or "")[:7]
+        vals = px.get(f"{o}-{d}-{month}", {}).get("p", [])
+        if len(vals) < 4:
+            return 0
+        usual = statistics.median(vals)
+        return max(0.0, 1 - t["price"] / usual) if usual else 0
+    return disc
+
+
 def build(history, cfg):
+    cfg.setdefault("disc", make_disc(history))
     out = Path(cfg["out_dir"])
     if out.exists():
         shutil.rmtree(out)
@@ -600,6 +654,7 @@ gdy cena spada o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więc
 <p class="crumbs"><a href="../../">Strona główna</a> › <a href="../">Loty {esc(frm_of(o))}</a></p>
 <p>{intro}</p>
 <h2>Ceny w kolejnych miesiącach</h2>
+{price_chart(tickets, best)}
 <div class="tbl"><table><tr><th>Miesiąc</th><th>Cena od</th><th>Termin</th><th class="hide-m">Przesiadki</th><th></th></tr>{''.join(rows)}</table></div>
 <p class="note">Ceny z wyszukiwań z ostatnich 48 h. Mogą się zmienić – sprawdź przed zakupem.</p>
 {extras_html(cfg, o, d, best)}
@@ -704,7 +759,7 @@ gdy cena spada o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więc
         if not dep or dep < today_iso or not t.get("link"):
             continue
         rows.append([o, d, dep, ret, int(round(t["price"])), t.get("transfers") or 0,
-                     (t.get("link") or "").split("?")[0]])
+                     (t.get("link") or "").split("?")[0], round(cfg["disc"](o, d, t) * 100)])
         if d not in dest_info:
             dest_info[d] = [city(d), cfg["name_en"](d), cfg["geo_country"](d) or "",
                             cfg["region"](d) or "Inne"]
