@@ -73,6 +73,10 @@ def esc(s):
 
 # ---------------------------------------------------------------- szablon
 
+# Ikona strony (samolot) - favicon.svg dla przeglądarek, PNG dla iPhone/Androida
+FAVICON_SVG = r"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><g transform="translate(32 32) rotate(45) scale(2.1) translate(-11.5 -12)"><path fill="#fff" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg>"""
+TOUCH_ICON_B64 = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAwFBMVEX////Rqt1bRdx2PsdyPspvP8xsQM5pQNFlQdRhQtdcQ9qROLKOOLSNOLSLObaKObeEO7yHOrmFOruIObiAPMCCO72AO7+COrx/PMB9PMF7PMJ6PcN8O8F3PcXSKX7LK4TGLIfDLIrALYy+LY67LpC5L5K8LY+rMp2vMZqsMZuzMJawMJi3L5O0L5WjNKSnM6ClM6GjM6KfNaegNKWeNKehM6OoMp+bNqqcNaibNamdNKeYNqyZNaqVN66TN6+RN7HBpD7bAAAIHElEQVR42tWca1vUSBBGu73g4nCVEQEXEcRlABlkXIgKrP//X231JfdOUl2VZKbKr8vznHn35Ri7Mq1etM7bF2/drL9dT+evfN74WXuzZuf12ms7r9J5aef45bGZj2aOjo4O/z48PDw42J/u7++//2D+7HzYeQezC7O3u7e3t729tb21tbW5ubmxubGx8Wfi//xn5vlZtTOns74eYH6Tz5qHfl2CfumZj0vMR575wDC/z5l37VhkGMdskDc2DK8Zz9wOnefcCh2Xs2c+mFaYs5y323J+fu6AJub8CpXzvmN+X855t57zpJpzK/Rq9hnmUS25zzuxfQbmZujIPq/F5HxQy/kdus/A3Ag9WJ8PGvu8h+rzYzP06va5GXpF/eyZw9Cr6mfH/BSEXlk/u5wfn5S0Pj89PiVKkp8ddVJPepX97HKuJ73SfnY5//qlpPX5KflVSXrF/WyYIeifSpKfXc5l6JX3s+kzBF2EltFnYC5AC/Cz6fPPIrQEP7ucfy+UJD/bnH8v/lXS+gzMPmkhfjYDzD+UJD+7nF3SYvzscv5hkpbVZ6CGpAX52eUMSUvys8vZQAvys8s5hxbTZ2CeK0l+djP30EL8bHK+n987aCl+djnP75W0Pvuk5fjZ5Ty/U5L8fG9zvpsrSX52Od8Vk5bRZ2D+riT52TO3Qq+cn02fgTmDFuFnl3MGLaTPNufvt2qZfp5MJtF9boMewc9amdGTuD5/v7210Mvws0e22Gg/u5xvH9Ry+jxRxcH62eX8AEkvw89lZsga32dgflDL8HOFWakE32dgflBL8HONWWmcny30Qwh65D6nUWP87HLOocfzc4jZ9APZZ5gLNbafg8zQD2yfgdlDj+jnILNKUH5+cMwV6KX02UKj/OyZLfTS/Jy3A9/nKnRHztP+/ZxB4/t8cXEJ0Ng+w8OC1tN+/ZwO0s+e+VJhc04fcAB82m+fTaNxfvbMlwrZZ13+36mn/fjZqyOiz8CcQXf4OdRDiJzt53DO9605F5Ju7XPjL5De2WH52TDj/eyZPXRHn1XrGPIB+nzXlPPlTCH6rLoHwEfqMzBbaFbORXA9Qp+B2SXd2ueKODrJtyL7HOFnzwzQ3c8bH6OwDfhkGD875muTNOJ5IxbbdmUySJ990qjn52k0tou89z5fz66vFfr5mYTdMgQ/25iBWkU8P/eKTfGzJc6Sxj4/94dN7vP1tYOOOd+YDpUzts8ZdNT5hu6pzwQ/O+qrKxX/70F+R6h+dklb6Ph/D+7o5fX56iqHjjzf4GDz+myhyecbenw/O+QUmnS+QcPm+NlD3yjO+QYBm93nFJpx/rylx+7zzdWNgeadP0dhM/3scjbQ7PO6SQw0y88OuQDNOX/WeGh2n2G+qX7On5HYmtdnl/O3FJp9/ryBwtY8P19Z5Ao07/wZg83z800Ruqfz50k3dsLucwX6eLjz57wfLD97ZgM94H6wDs3ys2f+qobfp5SG5WfP/FUNux+sQ3P7DMwp9FD7wfpvIsfPntlDD7YfrJea42fPfK5G7HMKTfazZ7bQw+0HA8Pt8/m5hR7Dz4XfRIafv2bQo/i50A+Gnz3zuRqxzx6a7mfPDNDj+DkfZp9h/lEj+Tkfhp89s4MexM9JwzOfpvvZM39RQ/U5SZImaFafgdlAD+Jnc77REDWvz8AM0IP42Z5vNEQ9J/vZM39Rg/jZn2+Eo16Q/eyZHfRQ728swqVm9RnmTA3g5/y8TjdAM/oMzAa6bz8Xz+uC/wHZz54ZoHF+1mYHC7vMyPc3glHPqX72zGcK12ddXiDj97DBfnD6nEJ3+1mTz58XDdDkPnvobj9rxvlz6GepfvbMpwrhZ805fw5FfUv081kKHdVnyj4l8OOa0eezU4Du9DP+qD+8T1mEoal9Pjs9NdCdfp7w9imBD030cwaNen7WnP3gPABN87NDttCY543uw+eW/WD9Z+f0Pjto5PNzx+Fz236wHrWm99lBo5+f27Db94M6BE3ws4f+rKK+P6hp+8F61DQ/e2YLHfH9wQnt/Y3ah70l9xmYDXTc97s1Zd99W+sHuc8OOvb73c+6cw9bP3/WNWiKnw2yhaZ8v1sHVprt+8Fa1CQ/25gNNOn7sK172OD5czXqC2qfLTTp+926toft/r5V5YNS+5wmHf/97ucqdPe+WzdAx/j5c5405fvdurI8Rry/UYma4ucMmvj97vLxC+b9jUrUM2KfYU4U8b6CEkKC2ndXfhOJfQbmE0W9f0NXNt7d+8HyX+aa4GfHbJKm3r9RXQ527weD0N8i+wxBnyjyfQXFoxDc+xvlv2GIffbQxPs3kmrS3ftBXS41qc8nOTTl/g1dWtNj9t0XpXpQcwZo+v0bSQka9f5G4XNS/HziRzHu39CFeuD2sBcRzI05p9C0+2SSAjNy362DzDF99tD0+2R0toPF7rtn6G6E/FyEpt+P5H0X8f6G/Zwzop8zaNZ9Moljjnh/Y8bts4Nm3Y+kAzm371O0zZneZw/NuR9psYh9H2k24+ZsoHu8H4m7H+zycxG6t/uRuPtBXM4nn1Rf931x993YPgMzQPd03xfn/Q2snz2zSZp/fx33/Q2snz2zSZp/f92YfbbQ0vrsocfp881VXzkbaEF+/pRCS/JzCVpSnx20ID8XoOX4uQQtxc8ZtLQ+e2g5fs6hBfk5g5bk5wxaWp+LSYvwcyFpOX4uJy3Ezzm0sD6nSYvxcyFpOX7OoQX5OYOW1ucUWoyfa9AS/FyAluPnHFpYny20JD+XoKX4OZ3/AcRmdux3jhIcAAAAAElFTkSuQmCC"
+
 CSS = """
 :root{--ink:#0f172a;--muted:#64748b;--bg:#f8fafc;--card:#fff;--line:#e2e8f0;
 --brand:#4f46e5;--brand2:#06b6d4;--hot:#ef4444;--ok:#16a34a}
@@ -119,11 +123,16 @@ border-radius:14px;padding:14px 16px;color:var(--ink)}.tile:hover{border-color:v
 .hs{display:flex;gap:8px;max-width:620px;flex-wrap:wrap}
 .hs input{flex:1;min-width:200px;padding:14px 16px;border-radius:999px;border:0;font-size:16px}
 .hs button{padding:12px 20px;border-radius:999px;border:0;background:#0f172a;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
-.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));background:#fff;
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));background:#fff;
 border:1px solid var(--line);border-radius:16px;padding:16px;margin:-40px 0 20px;position:relative}
 .filters label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .filters input,.filters select{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
-.filters .wide{grid-column:1/-1}.chk{flex-direction:row!important;align-items:center;gap:8px!important}
+.quizcta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:16px 0;
+padding:18px 22px;border-radius:16px;background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff!important;text-decoration:none}
+.quizcta b{font-size:22px;display:block}.quizcta span{opacity:.92}.quizcta em{font-style:normal;background:#fff;color:#7c3aed;
+padding:10px 16px;border-radius:999px;font-weight:700;white-space:nowrap}
+.filters .wide{grid-column:1/-1}
+.pills a.on{background:#4f46e5;color:#fff;border-color:#4f46e5}.chk{flex-direction:row!important;align-items:center;gap:8px!important}
 #count{color:var(--muted);margin:0 0 12px}#more{margin:16px auto;display:block}
 .quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:-40px 0 20px;position:relative}
 .qbar{height:6px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-bottom:12px}.qbar span{display:block;height:100%;background:var(--brand);transition:width .3s}
@@ -142,10 +151,12 @@ SEARCH_HERO = r"""<div class="hero"><div class="wrap"><h1>🔍 Wyszukiwarka tani
 """
 
 SEARCH_BODY = r"""<section style="padding-top:0"><div class="wrap">
-<div class="filters">
+<div class="filters"><input type="hidden" id="k">
 <label class="wide">Dokąd? (miasto albo kraj)<input id="q" list="dl" placeholder="np. Budapeszt, Grecja, Bali" autocomplete="off"><datalist id="dl"></datalist></label>
 <label>Skąd<select id="o"><option value="">Wszystkie lotniska</option></select></label>
-<label>Kiedy<select id="k"><option value="">Dowolny termin</option></select></label>
+<label>Miesiąc<select id="m"><option value="">Dowolny</option></select></label>
+<label>Wylot od<input id="od" type="date"></label>
+<label>Powrót do<input id="do" type="date"></label>
 <label>Ile dni<select id="n"><option value="">Dowolnie</option><option value="weekend">Weekend (2–4 dni)</option>
 <option value="tydzien">Tydzień (5–9 dni)</option><option value="dluzej">Dłużej (10+ dni)</option></select></label>
 <label>Region<select id="r"><option value="">Cały świat</option><option>Europa</option><option>Azja</option>
@@ -156,7 +167,7 @@ SEARCH_BODY = r"""<section style="padding-top:0"><div class="wrap">
 <label>Sortuj<select id="s"><option value="price">Od najtańszych</option><option value="date">Od najbliższych</option></select></label>
 <label class="chk"><input id="a" type="checkbox"> Pokaż wszystkie terminy</label>
 </div>
-<p class="note">Nie wiesz, dokąd? <a href="__ROOT__pomysl/">Odpowiedz na 5 pytań →</a></p>
+<a class="quizcta" href="__ROOT__pomysl/"><div><b>🤔 Nie wiesz, dokąd lecieć?</b><span>Odpowiedz na 5 krótkich pytań – dobierzemy kierunek, pogodę i najtańszy lot.</span></div><em>Znajdź pomysł →</em></a>
 __QUICK__<p id="count">Wczytuję loty…</p>
 <div class="grid" id="res"></div>
 <button class="btn dark" id="more" hidden>Pokaż więcej</button>
@@ -186,22 +197,26 @@ function countryName(cc){try{return regionNames&&cc?regionNames.of(cc):"";}catch
 function init(){
  const o=$("o");Object.entries(D.o).forEach(([k,v])=>o.add(new Option(v[0],k)));
  const k=$("k");
- if(D.ev.length){const g=document.createElement("optgroup");g.label="Wydarzenia";D.ev.forEach(e=>g.appendChild(new Option(e.e+" "+e.n,e.k)));k.appendChild(g);}
- const gm=document.createElement("optgroup");gm.label="Miesiące";
- D.m.forEach(m=>{const [y,mm]=m.split("-");gm.appendChild(new Option(MON[+mm-1][0].toUpperCase()+MON[+mm-1].slice(1)+" "+y,"m:"+m));});k.appendChild(gm);
+  const ms=$("m");D.m.forEach(m=>{const [y,mm]=m.split("-");ms.add(new Option(MON[+mm-1][0].toUpperCase()+MON[+mm-1].slice(1)+" "+y,m));});
  D.idx={};const names=new Set();
  Object.entries(D.d).forEach(([c,v])=>{const cn=countryName(v[2]);D.idx[c]=norm([v[0],v[1],c,cn].join(" | "));names.add(v[0]);if(cn)names.add(cn);});
  const dl=$("dl");[...names].sort((a,b)=>a.localeCompare(b,"pl")).forEach(n=>{const op=document.createElement("option");op.value=n;dl.appendChild(op);});
  const P=new URLSearchParams(location.search);
- [["q","q"],["o","skad"],["k","kiedy"],["n","dni"],["r","region"],["z","przesiadki"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
+ [["q","q"],["o","skad"],["k","kiedy"],["m","miesiac"],["od","od"],["do","do"],["n","dni"],["r","region"],["z","przesiadki"],["x","max"],["s","sort"]].forEach(([id,p])=>{if(P.get(p))$(id).value=P.get(p);});
+ const kk=P.get("kiedy")||"";if(kk.startsWith("m:")){$("m").value=kk.slice(2);$("k").value="";}
  if(P.get("wszystkie")==="1")$("a").checked=true;
- ["q","o","k","n","r","z","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=START;run();}));
+ const pills=[...document.querySelectorAll("a[data-ev]")];
+ const mark=()=>pills.forEach(a=>a.classList.toggle("on",!!a.dataset.ev&&a.dataset.ev===$("k").value));
+ pills.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const v=a.dataset.ev;
+  $("k").value=($("k").value===v?"":v);mark();shown=START;run();}));
+ mark();
+ ["q","o","k","m","od","do","n","r","z","x","s","a"].forEach(id=>$(id).addEventListener(id==="q"||id==="x"?"input":"change",()=>{shown=START;run();}));
  $("more").onclick=()=>{shown+=START;run();};
  run();
 }
 function run(){
- const q=norm($("q").value),o=$("o").value,k=$("k").value,n=$("n").value,r=$("r").value,z=$("z").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
- const P=new URLSearchParams();if($("q").value)P.set("q",$("q").value);if(o)P.set("skad",o);if(k)P.set("kiedy",k);if(n)P.set("dni",n);
+ const q=norm($("q").value),o=$("o").value,k=$("k").value,mo=$("m").value,od=$("od").value,dd=$("do").value,n=$("n").value,r=$("r").value,z=$("z").value,x=+$("x").value||0,s=$("s").value,all=$("a").checked;
+ const P=new URLSearchParams();if($("q").value)P.set("q",$("q").value);if(o)P.set("skad",o);if(k)P.set("kiedy",k);if(mo)P.set("miesiac",mo);if(od)P.set("od",od);if(dd)P.set("do",dd);if(n)P.set("dni",n);
  if(r)P.set("region",r);if(z)P.set("przesiadki",z);if(x)P.set("max",x);if(s!=="price")P.set("sort",s);if(all)P.set("wszystkie","1");
  history.replaceState(null,"",location.pathname+(P.toString()?"?"+P:""));
  let ev=null;if(k.startsWith("ev:"))ev=D.ev.find(e=>e.k===k);
@@ -213,7 +228,8 @@ function run(){
   const di=D.d[td];if(!di)return false;if(r&&di[3]!==r)return false;
   if(q&&!D.idx[td].includes(q))return false;
   if(ev&&!(a>=ev.dep[0]&&a<=ev.dep[1]&&b>=ev.ret[0]&&b<=ev.ret[1]))return false;
-  if(k.startsWith("m:")&&a.slice(0,7)!==k.slice(2))return false;
+  if(mo&&a.slice(0,7)!==mo)return false;
+  if(od&&a<od)return false;if(dd&&b>dd)return false;
   return lenOk(n,a,b);
  });
  res.sort((u,v)=>s==="date"?(u[2]<v[2]?-1:u[2]>v[2]?1:u[4]-v[4]):u[4]-v[4]);
@@ -355,6 +371,9 @@ def page(cfg, path, title, description, body, depth):
 <meta name="google-site-verification" content="{GOOGLE_VERIFICATION}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{esc(canonical)}">
+<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
+<meta name="theme-color" content="#4f46e5">
 <link rel="stylesheet" href="{root}assets/style.css">
 </head><body>
 <header class="top"><div class="wrap">
@@ -446,6 +465,16 @@ def usual_price(history, o, d):
 
 # ---------------------------------------------------------------- strony
 
+def quick_pills(lists):
+    """Wydarzenia jako przyciski pod filtrami (klik = filtr, drugi klik = wyłącz)."""
+    quick = "".join(f'<a href="?kiedy={esc(k)}#szukaj" data-ev="{esc(k)}">{esc(l["emoji"])} {esc(l["name"])}</a>'
+                    for k, l in sorted(lists.items(), key=lambda x: x[1]["sort"]) if l["kind"] == "event")
+    if not quick:
+        return ""
+    return (f'<div class="pills"><b style="margin-right:6px">🎉 Wydarzenia:</b>{quick}'
+            f'<a href="#szukaj" data-ev="">✖ Wyczyść</a></div>')
+
+
 def route_card(cfg, o, d, t, link, href=None, drop=None):
     city = cfg["city"]
     badge = f'<span class="badge">−{drop:.0%}</span>' if drop and drop >= 0.05 else ""
@@ -479,6 +508,9 @@ def build(history, cfg):
         shutil.rmtree(out)
     (out / "assets").mkdir(parents=True)
     (out / "assets" / "style.css").write_text(CSS, encoding="utf-8")
+    (out / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
+    import base64
+    (out / "apple-touch-icon.png").write_bytes(base64.b64decode(TOUCH_ICON_B64))
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
     origins = cfg["origins"]
@@ -551,7 +583,7 @@ def build(history, cfg):
 <p><b>Ile kosztuje lot {esc(pair)}?</b><br>W najbliższych miesiącach od {pln(best['price'])}
 do {pln(max(x['price'] for x in tickets))} w obie strony, w zależności od terminu.</p>
 <p><b>Jak nie przegapić promocji?</b><br>Dołącz do naszego kanału na Telegramie – wysyłamy alert,
-gdy cena spada o 30% lub więcej.</p>"""
+gdy cena spada o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więcej.</p>"""
         body = f"""<div class="hero"><div class="wrap">
 <h1>Tanie loty {esc(rt)}</h1><p>Od {pln(best['price'])} w obie strony · ceny sprawdzane 2× dziennie</p>
 <a class="btn" href="{esc(link_for(best))}" rel="nofollow sponsored">Najtańszy termin →</a></div></div>
@@ -681,7 +713,7 @@ gdy cena spada o 30% lub więcej.</p>"""
     (out / "data" / "search.json").write_text(json.dumps(search_data, ensure_ascii=False, separators=(",", ":")),
                                               encoding="utf-8")
     body = (SEARCH_HERO + SEARCH_BODY).replace("{TG}", esc(cfg["telegram"])).replace("__ROOT__", "../")
-    body = body.replace("__SHOWN__", "60").replace("__QUICK__", "")
+    body = body.replace("__SHOWN__", "60").replace("__QUICK__", quick_pills(lists))
     info_file = Path(__file__).resolve().parent / "dest_info.json"
     info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.exists() else {}
     info = {k: v for k, v in info.items() if not k.startswith("_")}
@@ -705,17 +737,13 @@ gdy cena spada o 30% lub więcej.</p>"""
     origin_pills = "".join(f'<a href="{slug(frm_of(o))}/">✈️ Loty {esc(frm_of(o))}</a>' for o in origins)
     quick = "".join(f'<a href="?kiedy={esc(k)}#szukaj">{esc(l["emoji"])} {esc(l["name"])}</a>'
                     for k, l in sorted(lists.items(), key=lambda x: x[1]["sort"]) if l["kind"] == "event")
-    quick_html = (f'<div class="pills"><b style="margin-right:6px">🎉 Wydarzenia:</b>{quick}'
-                  f'<a href="./#szukaj">✖ Wyczyść</a></div>') if quick else ""
+    quick_html = quick_pills(lists)
     search_part = SEARCH_BODY.replace("{TG}", esc(cfg["telegram"])).replace("__ROOT__", "")
     search_part = search_part.replace("__SHOWN__", "12").replace("__QUICK__", quick_html)
     search_part = search_part.replace('<section style="padding-top:0">', '<section style="padding-top:0" id="szukaj">', 1)
     body = f"""<div class="hero"><div class="wrap"><h1>Tanie loty z Polski – {SITE_NAME}</h1>
 <p>{TAGLINE} · {n_dest} kierunków. Wybierz filtry i znajdź swój lot.</p></div></div>
 {search_part}
-<section><div class="wrap"><div class="tg" style="background:#fef9c3">
-<div><b>🤔 Nie wiesz, dokąd lecieć?</b><br><span class="note">Odpowiedz na 5 krótkich pytań – dobierzemy kierunek, pogodę i najtańszy lot.</span></div>
-<a class="btn dark" href="pomysl/">Znajdź pomysł na wyjazd</a></div></div></section>
 {f'<section><div class="wrap"><h2>🔥 Najnowsze okazje</h2><div class="grid">{deal_cards}</div></div></section>' if deal_cards else ''}
 {airhelp_box(cfg)}
 <section><div class="wrap"><h2>Loty z Twojego miasta</h2><div class="pills">{origin_pills}</div>

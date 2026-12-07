@@ -350,6 +350,29 @@ def kiwi_url(origin, destination, ticket):
     return url
 
 
+# kraje w adresach Kiwitaxi (kiwitaxi.com/en/<kraj>/<miasto>)
+KIWITAXI_COUNTRY = {
+    "ES": "spain", "PT": "portugal", "IT": "italy", "FR": "france", "GR": "greece", "HR": "croatia",
+    "ME": "montenegro", "AL": "albania", "CY": "cyprus", "MT": "malta", "TR": "turkey", "GB": "united-kingdom",
+    "IE": "ireland", "NL": "netherlands", "BE": "belgium", "DE": "germany", "AT": "austria", "CH": "switzerland",
+    "CZ": "czech-republic", "HU": "hungary", "SK": "slovakia", "SI": "slovenia", "BG": "bulgaria", "RO": "romania",
+    "DK": "denmark", "SE": "sweden", "NO": "norway", "FI": "finland", "IS": "iceland", "EE": "estonia",
+    "LV": "latvia", "LT": "lithuania", "GE": "georgia", "AM": "armenia", "AE": "united-arab-emirates",
+    "EG": "egypt", "MA": "morocco", "TN": "tunisia", "JO": "jordan", "IL": "israel", "TH": "thailand",
+    "VN": "vietnam", "ID": "indonesia", "MY": "malaysia", "SG": "singapore", "JP": "japan", "KR": "south-korea",
+    "CN": "china", "IN": "india", "LK": "sri-lanka", "MV": "maldives", "PH": "philippines", "US": "usa",
+    "MX": "mexico", "DO": "dominican-republic", "CU": "cuba", "BR": "brazil", "AR": "argentina",
+    "ZA": "south-africa", "KE": "kenya", "TZ": "tanzania", "MU": "mauritius", "AU": "australia",
+}
+
+
+def city_slug(name):
+    """'Las Palmas de Gran Canaria' -> 'las-palmas-de-gran-canaria' (bez polskich/obcych znaków)."""
+    import unicodedata
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return "-".join("".join(c if c.isalnum() else " " for c in s).split())
+
+
 def extra_urls(destination, ticket, origin=None):
     """Lista (etykieta, url) z dodatkami do danego kierunku."""
     out = []
@@ -372,19 +395,21 @@ def extra_urls(destination, ticket, origin=None):
     asia = region_of(destination) == "Azja"
     if not geo.in_eu(destination):
         out += [("📱 eSIM", "https://saily.com/"), ("📱 eSIM", "https://www.airalo.com/")]
+    cslug = city_slug(name)
     tours = [("🎟 Atrakcje", f"https://www.getyourguide.com/s/?q={q}"),
-             ("🎟 Atrakcje", "https://www.tiqets.com/"), ("🎟 Atrakcje", "https://wegotrip.com/")]
-    klook = [("🎟 Atrakcje", "https://www.klook.com/")]
+             ("🎟 Atrakcje", f"https://www.tiqets.com/en/search?q={q}"), ("🎟 Atrakcje", "https://wegotrip.com/")]
+    klook = [("🎟 Atrakcje", f"https://www.klook.com/search/result/?query={q}")]
     out += (klook + tours) if asia else (tours + klook)
-    out += [("🚕 Transfer z lotniska", "https://kiwitaxi.com/"),
-            ("🚕 Transfer z lotniska", "https://www.welcomepickups.com/"),
+    ctry = KIWITAXI_COUNTRY.get(geo.country(destination))
+    out += [("🚕 Transfer z lotniska", f"https://kiwitaxi.com/en/{ctry}/{cslug}" if ctry else "https://kiwitaxi.com/"),
+            ("🚕 Transfer z lotniska", f"https://www.welcomepickups.com/{cslug}/airport-transfer/"),
             ("🚕 Transfer z lotniska", "https://gettransfer.com/")]
     if destination in CAR_PLACES:
         out += [("🚗 Auto", "https://getrentacar.com/"), ("🚗 Auto", "https://localrent.com/"),
                 ("🚗 Auto", "https://www.discovercars.com/"), ("🚗 Auto", "https://www.qeeq.com/"),
                 ("🚗 Auto", "https://www.economybookings.com/"), ("🚗 Auto", "https://www.autoeurope.com/")]
     if region_of(destination) == "Europa":
-        out.append(("🧳 Przechowalnia bagażu", "https://radicalstorage.com/"))
+        out.append(("🧳 Przechowalnia bagażu", f"https://radicalstorage.com/luggage-storage/{cslug}"))
     return out
 
 
@@ -721,8 +746,6 @@ def link_template(token, project, marker, history, probe="https://www.aviasales.
     key = key or str(project)
     if cache.get(key):
         return cache[key]
-    if key in history.get("tpl_fail", {}) and history["tpl_fail"][key] == date.today().isoformat():
-        return None  # program niepodłączony - sprawdzamy ponownie jutro
     got = partner_links(token, project, marker, [probe], strict=True, shorten=False)
     full = got.get(probe)
     tpl = None
