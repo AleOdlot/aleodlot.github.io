@@ -41,6 +41,8 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           TP_SITE_PROJECT_ID: ${{ secrets.TP_SITE_PROJECT_ID }}
           SITE_URL: https://aleodlot.github.io/
+          DROP: "0.25"
+          MIN_HISTORY_DAYS: "4"
 
       - name: Zapisz historię cen
         run: |
