@@ -25,7 +25,7 @@ class VideoSrc:
         length = probe_duration(path)
         if start is None:
             start = max(0.0, min(length - dur - 0.3, length * 0.2))
-        vf = f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
+        vf = f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},eq=saturation=1.12:contrast=1.04"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{start:.2f}", "-i", path,
                         "-t", f"{dur + 0.4:.2f}", "-vf", vf, "-q:v", "3",
                         os.path.join(self.dir, "%04d.jpg")], check=True)
@@ -41,7 +41,9 @@ class VideoSrc:
 class PhotoSrc:
     """Efekt Ken Burns: powolny zoom i przesunięcie."""
     def __init__(self, path, dur, z0=1.0, z1=1.12, fy0=0.5, fy1=0.5):
+        from PIL import ImageEnhance
         im = Image.open(path).convert("RGB")
+        im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.12)).enhance(1.04)
         s = max(W / im.width, H / im.height) * 1.15
         self.im = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
         self.dur, self.z0, self.z1, self.fy0, self.fy1 = dur, z0, z1, fy0, fy1

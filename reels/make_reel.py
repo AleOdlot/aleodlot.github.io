@@ -109,17 +109,22 @@ class Pexels:
 
 
 class Pixabay:
-    """Darmowe API Pixabay (klucz od razu po rejestracji). Wyniki zapytań trzymamy 24 h (wymóg Pixabay)."""
+    """Darmowe API Pixabay. Wyniki zapytań trzymamy 24 h (wymóg Pixabay).
+    Ujęcie bierzemy tylko wtedy, gdy jego tagi zawierają WSZYSTKIE słowa z zapytania
+    (np. "crete beach" -> tagi muszą mieć i "crete", i "beach"). Dzięki temu nie trafi się
+    jezioro z Ekwadoru jako "Laguna Balos"."""
+    STOP = {"the", "a", "of", "in", "on", "and", "with"}
+
     def __init__(self, key, used, cache):
         self.key, self.used, self.cache = key, set(used), cache
 
     def _query(self, kind, q):
         ck = f"{kind}:{q}"
         hit = self.cache.get(ck)
-        if hit and time.time() - hit["t"] < 86400:
+        if hit and time.time() - hit["t"] < 86400 and all("tags" in m for m in hit["r"]):
             return hit["r"]
         base = "https://pixabay.com/api/videos/" if kind == "video" else "https://pixabay.com/api/"
-        p = {"key": self.key, "q": q[:100], "per_page": 50, "safesearch": "true"}
+        p = {"key": self.key, "q": q[:100], "per_page": 80, "safesearch": "true"}
         if kind == "photo":
             p.update({"image_type": "photo", "orientation": "vertical", "min_height": 1200})
         else:
@@ -127,26 +132,36 @@ class Pixabay:
         hits = http_json(base + "?" + urllib.parse.urlencode(p), {}).get("hits", [])
         r = []
         for h in hits:
+            tags = h.get("tags", "").lower()
             if kind == "video":
                 files = [v for v in h.get("videos", {}).values() if v.get("url") and v.get("height")]
-                # pion albo poziom 4K (po wycięciu pionu nadal ostro)
                 good = [v for v in files if v["height"] >= 1280 and (v["height"] > v["width"] or v["width"] >= 3800)]
                 if good and h.get("duration", 0) >= 4:
                     v = min(good, key=lambda v: v["width"] * v["height"])
-                    r.append({"id": f"xv{h['id']}", "url": v["url"], "kind": "video", "author": h.get("user", ""), "page": h.get("pageURL", "")})
+                    r.append({"id": f"xv{h['id']}", "url": v["url"], "kind": "video", "tags": tags,
+                              "author": h.get("user", ""), "page": h.get("pageURL", "")})
             else:
-                r.append({"id": f"xp{h['id']}", "url": h["largeImageURL"], "kind": "photo", "author": h.get("user", ""), "page": h.get("pageURL", "")})
+                r.append({"id": f"xp{h['id']}", "url": h["largeImageURL"], "kind": "photo", "tags": tags,
+                          "author": h.get("user", ""), "page": h.get("pageURL", "")})
         self.cache[ck] = {"t": time.time(), "r": r}
         return r
 
+    @classmethod
+    def matches(cls, q, tags):
+        toks = [t for t in tags.replace(",", " ").split() if t]
+        words = [w for w in q.lower().split() if w not in cls.STOP]
+        return all(any(t.startswith(w[:5]) or w.startswith(t[:5]) and len(t) >= 4 for t in toks) for w in words)
+
     def get(self, queries, prefer):
         for q in queries:
-            for kind in ("video", "photo"):        # wideo ma lepszą jakość niż zdjęcia z darmowego API
-                cands = [m for m in self._query(kind, q) if m["id"] not in self.used]
+            for kind in ("video", "photo"):        # wideo ostrzejsze; zdjęcie, gdy brak pasującego wideo
+                cands = [m for m in self._query(kind, q) if m["id"] not in self.used and self.matches(q, m["tags"])]
                 if cands:
-                    m = dict(random.choice(cands[:10]))
+                    m = dict(random.choice(cands[:5]))   # z 5 najpopularniejszych pasujących
                     self.used.add(m["id"])
+                    print(f"  ✓ {q!r} -> {m['kind']} [{m['tags']}]")
                     return m
+            print(f"  ✗ brak pasującego ujęcia dla {q!r}")
         return None
 
 
@@ -281,7 +296,6 @@ def main():
             kind = "video" if fn.lower().endswith((".mp4", ".mov")) else "photo"
             media.append({"id": fn, "kind": kind, "path": os.path.join(a.local, fn), "author": ""})
     else:
-        cfg = choose_scenes(dest, rnd)
         st.setdefault("cache", {})
         st["cache"] = {k: v for k, v in st["cache"].items() if time.time() - v["t"] < 86400}
         if os.environ.get("PIXABAY_API_KEY"):
@@ -290,19 +304,34 @@ def main():
         else:
             px = Pexels(os.environ["PEXELS_API_KEY"], st["used_media"])
             source_name = "Pexels"
-        for i, sc in enumerate(cfg):
-            prefer = "video" if i in (0, 2, 4) else "photo"
-            m = px.get([sc["q"]] + sc.get("alt", []), prefer)
-            if not m and i == 0:
-                m = px.get([dest["name"] + " beach", dest["name"] + " travel"], "video")
-            if m:
+        tried = set()
+        for attempt in range(4):                      # jeśli kierunek ma za mało dobrych ujęć -> inny kierunek
+            if attempt:
+                tried.add(dest["id"])
+                dest = random.choice([d for d in dests if d["id"] not in tried])
+                print("Zmieniam kierunek na:", dest["name"])
+            cfg = choose_scenes(dest, rnd)
+            # więcej kandydatów niż potrzeba: weź pierwsze 5 scen, które mają pasujące ujęcie
+            pool = [dest["scenes"][0]] + [c for c in dest["scenes"][1:] if c in cfg[1:]] + \
+                   [c for c in dest["scenes"][1:] if c not in cfg]
+            cfg, media = [], []
+            for i, sc in enumerate(pool):
+                if len(cfg) >= 5:
+                    break
+                m = px.get([sc["q"]] + sc.get("alt", []), "video")
+                if not m and i == 0:
+                    m = px.get(dest.get("fallback", []) + [sc["q"].split()[0]], "video")
+                if not m:
+                    if i == 0:
+                        break                             # bez dobrego haka nie ma rolki
+                    continue
                 ext = ".mp4" if m["kind"] == "video" else ".jpg"
-                m["path"] = download(m["url"], os.path.join(work, f"m{i}{ext}"))
-            else:
-                print("Brak ujęcia dla:", sc["q"])
-            media.append(m)
-        if sum(1 for m in media if m) < 4 or not media[0]:
-            sys.exit("Za mało ujęć – przerywam")
+                m["path"] = download(m["url"], os.path.join(work, f"m{len(media)}{ext}"))
+                cfg.append(sc); media.append(m)
+            if len(media) >= 4:
+                break
+        else:
+            sys.exit("Za mało pasujących ujęć – przerywam (spróbuje przy następnym uruchomieniu)")
     price = get_price(dest)
     scenes = build(dest, cfg, media, work, price, seed)
     media = [m for m in media if m]
