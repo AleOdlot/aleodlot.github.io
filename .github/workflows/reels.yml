@@ -3,7 +3,7 @@ name: Rolki Instagram
 on:
   schedule:
     # 5 rolek dziennie (godziny UTC; w Polsce zimą +1 h): ok. 8:12, 11:12, 14:12, 17:12, 20:12
-    - cron: "12 7,10,13,16,19 * * *"
+       - cron: "12 9,17 * * *"
   workflow_dispatch:
     inputs:
       dest:
@@ -67,7 +67,7 @@ jobs:
           find "$PAGES_DIR" -name '*.mp4' -mtime +1 -delete || true
           NAME="reel_$(date +%Y%m%d_%H%M%S).mp4"
           cp out/reel.mp4 "$PAGES_DIR/$NAME"
-          echo "VIDEO_URL=${PAGES_URL%/}/$NAME" >> "$GITHUB_ENV"
+                    echo "VIDEO_URL=https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/${PAGES_DIR}/$NAME" >> "$GITHUB_ENV"
           git config user.name "AleOdlot bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A "$PAGES_DIR"
