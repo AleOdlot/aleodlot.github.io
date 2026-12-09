@@ -10,7 +10,9 @@ a tutaj podajemy ten adres w VIDEO_URL.
 import json, os, sys, time, urllib.parse, urllib.request, uuid
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
-GRAPH = "https://graph.instagram.com/v25.0"
+# Nowe aplikacje Meta używają "Instagram API with Unified Login": token systemowy (nie wygasa),
+# zapytania idą przez graph.facebook.com. Dla starszego wariantu ustaw IG_API_HOST=graph.instagram.com
+GRAPH = f"https://{os.environ.get('IG_API_HOST', 'graph.facebook.com')}/v25.0"
 
 
 def post(url, data):
