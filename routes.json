@@ -16,7 +16,7 @@
     "VIE",
     "BUD"
   ],
-  "months_ahead": 6,
+  "months_ahead": 12,
   "one_way": false,
   "thresholds": {
     "WAW-BKK": 2200,
