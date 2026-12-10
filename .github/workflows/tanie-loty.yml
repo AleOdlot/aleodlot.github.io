@@ -43,6 +43,7 @@ jobs:
           SITE_URL: https://aleodlot.github.io/
           DROP: "0.25"
           IG_POSTS_PER_RUN: "1"
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
 
       - name: Zapisz historię cen
         run: |
