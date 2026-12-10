@@ -546,6 +546,16 @@ def build_message(deal, link, events=(), extras=""):
     return "\n".join(lines)
 
 
+def typical_of(prices):
+    """Typowa cena trasy: 30. percentyl najtańszych cen z kolejnych miesięcy.
+    Nie mediana - bo w miesiącach, których mało kto szuka, Travelpayouts ma tylko drogie loty
+    z przesiadkami i mediana wychodziła zawyżona (np. Wrocław-Wenecja "typowo 717 zł")."""
+    v = sorted(prices)
+    k = (len(v) - 1) * 0.3
+    lo, hi = int(k), min(int(k) + 1, len(v) - 1)
+    return v[lo] + (v[hi] - v[lo]) * (k - lo)
+
+
 # ---------- Instagram: post z okazją ----------
 
 IG_QUEUE_FILE = BASE / "ig_queue.json"
@@ -556,19 +566,141 @@ def ig_caption(deal, events=()):
     t = deal["ticket"]
     lines = [f"✈️ {city(deal['origin'])} → {city(deal['destination'])}"]
     p = f"💰 {pln(deal['price'])} w obie strony" if t.get("return_at") else f"💰 {pln(deal['price'])} w jedną stronę"
-    if deal.get("median"):
-        p += f" (typowo ~{pln(deal['median'])})"
     lines.append(p)
     dep, ret = nice_date(t.get("departure_at")), nice_date(t.get("return_at"))
     lines.append(f"📅 {dep} – {ret}" if ret else f"📅 {dep}")
     tr = t.get("transfers")
     if tr is not None:
         lines.append("🛫 bez przesiadek" if tr == 0 else f"🔁 przesiadki: {tr}")
-    lines += ["", "🔗 Ten lot i więcej okazji znajdziesz na AleOdlot – link w bio!",
+    lines += ["", "💬 Napisz LOT w komentarzu, a wyślę Ci link do tego lotu!",
+              "🔗 Więcej okazji na AleOdlot – link w bio.",
+              f"📍 {city(deal['destination'])}",
               "🔔 Alerty od razu na Telegramie – też w bio.", "",
               "Ceny zmieniają się szybko – sprawdź przed zakupem.", "",
               hashtags(deal["origin"], deal["destination"], t, events) + " #tanieloty #okazja #aleodlot"]
     return "\n".join(lines)
+
+
+def make_ig_image(deal, bg_path=None):
+    """Grafika na Instagram 1080x1350 (4:5): duże zdjęcie miejsca, na dole miasto, cena i termin.
+    Bez procentów - ma być estetycznie. Zwraca JPEG (bytes)."""
+    import io
+    import random as _r
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+    import site_gen
+    W, H, M = 1080, 1350, 72
+    FD = BASE / "reels" / "fonts"
+
+    def F(w, s):
+        return ImageFont.truetype(str(FD / f"Inter-{w}.otf"), s)
+
+    dest = deal["destination"]
+    en = CITY_EN.get(dest) or geo.name_en(dest) or city(dest)
+    bg, author = None, ""
+    if bg_path:
+        bg = Image.open(bg_path).convert("RGB")
+    elif os.environ.get("PIXABAY_API_KEY"):
+        try:
+            q = urllib.parse.urlencode({"key": os.environ["PIXABAY_API_KEY"], "q": en, "image_type": "photo",
+                                        "safesearch": "true", "per_page": 40, "min_width": 1600,
+                                        "order": "popular"})
+            hits = http_json("https://pixabay.com/api/?" + q).get("hits", [])
+            good = [h for h in hits if en.split()[0].lower() in (h.get("tags") or "").lower()]
+            if good:
+                h = _r.choice(good[:5])
+                raw = urllib.request.urlopen(urllib.request.Request(
+                    h["largeImageURL"], headers={"User-Agent": "AleOdlot/1.0"}), timeout=60).read()
+                bg, author = Image.open(io.BytesIO(raw)).convert("RGB"), h.get("user", "")
+        except Exception as e:  # noqa: BLE001
+            print("  [grafika IG] brak zdjęcia:", e)
+    if bg is None:
+        bg = Image.new("RGB", (W, H))
+        px = bg.load()
+        c1, c2 = (79, 70, 229), (219, 39, 119)
+        for y in range(H):
+            for x in range(0, W, 4):
+                k = (x / W * .5 + y / H * .7) / 1.2
+                col = tuple(int(c1[i] + (c2[i] - c1[i]) * k) for i in range(3))
+                for dx in range(4):
+                    px[x + dx, y] = col
+    s_ = max(W / bg.width, H / bg.height)
+    bg = bg.resize((int(bg.width * s_) + 1, int(bg.height * s_) + 1), Image.LANCZOS)
+    l, t0 = (bg.width - W) // 2, (bg.height - H) // 2
+    bg = bg.crop((l, t0, l + W, t0 + H))
+    bg = ImageEnhance.Color(bg).enhance(1.1)
+    img = bg.convert("RGBA")
+
+    # miękki gradient: lekko u góry (logo), mocniej na dole (tekst)
+    shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for y in range(H):
+        top = 110 * max(0, 1 - y / 260)
+        bot = 215 * max(0, (y - H * 0.42) / (H * 0.58)) ** 1.15
+        sd.line([(0, y), (W, y)], fill=(8, 10, 24, int(min(235, top + bot))))
+    img.alpha_composite(shade)
+
+    def text(xy, s, f, fill, shadow=True):
+        if shadow:
+            lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(lay).text((xy[0], xy[1] + 4), s, font=f, fill=(0, 0, 0, 120))
+            img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(8)))
+        ImageDraw.Draw(img).text(xy, s, font=f, fill=fill)
+
+    # logo u góry
+    text((M, 58), "AleOdlot", F("Black", 44), (255, 255, 255, 255))
+    text((M + F("Black", 44).getlength("AleOdlot") + 14, 70), "tanie loty", F("Bold", 30), (255, 255, 255, 200))
+
+    t = deal["ticket"]
+    frm = site_gen.FROM_PHRASE.get(deal["origin"], "z " + city(deal["origin"]))
+    name = city(dest)
+    fs = 150
+    while F("Black", fs).getlength(name) > W - 2 * M and fs > 70:
+        fs -= 6
+    fc = F("Black", fs)
+    dep, ret = to_date(t.get("departure_at")), to_date(t.get("return_at"))
+    dn = ["pon", "wt", "śr", "czw", "pt", "sob", "nd"]
+    when = (f"{dn[dep.weekday()]} {dep:%d.%m} – {dn[ret.weekday()]} {ret:%d.%m.%Y}" if dep and ret
+            else (f"{dep:%d.%m.%Y}" if dep else ""))
+    trs = "bez przesiadek" if t.get("transfers") == 0 else f"{t.get('transfers', '?')} przesiadka" + \
+        ("" if t.get("transfers") == 1 else "i")
+
+    # układ od dołu
+    y_btn = H - 140
+    y_when = y_btn - 78
+    y_price = y_when - 150
+    y_city = y_price - fc.getbbox(name)[3] - 34
+    y_from = y_city - 52
+
+    text((M, y_from), frm.upper(), F("Bold", 36), (255, 255, 255, 215))
+    text((M, y_city), name, fc, (255, 255, 255, 255))
+
+    # cena: żółty prostokąt z zaokrągleniem
+    price = pln(deal["price"])
+    fp = F("Black", 84)
+    pw = fp.getlength(price) + 56
+    ImageDraw.Draw(img).rounded_rectangle([M, y_price, M + pw, y_price + 120], radius=26, fill=(255, 214, 64, 255))
+    bb = fp.getbbox(price)
+    ImageDraw.Draw(img).text((M + 28 - bb[0], y_price + 60 - (bb[1] + bb[3]) / 2), price, font=fp, fill=(25, 20, 50))
+    kind = "w obie strony" if ret else "w jedną stronę"
+    text((M + pw + 26, y_price + 40), kind, F("Bold", 38), (255, 255, 255, 235))
+
+    text((M, y_when), f"{when}  ·  {trs}", F("Bold", 38), (255, 255, 255, 235))
+
+    # przycisk
+    lab = "Sprawdź termin  →  link w bio"
+    fb = F("Bold", 36)
+    bw = fb.getlength(lab) + 64
+    ImageDraw.Draw(img).rounded_rectangle([M, y_btn, M + bw, y_btn + 84], radius=42,
+                                          outline=(255, 255, 255, 235), width=3)
+    bb = fb.getbbox(lab)
+    ImageDraw.Draw(img).text((M + 32 - bb[0], y_btn + 42 - (bb[1] + bb[3]) / 2), lab, font=fb, fill=(255, 255, 255))
+
+    if author:
+        ImageDraw.Draw(img).text((W - M - F("Bold", 22).getlength(f"fot. {author} / Pixabay"), H - 44),
+                                 f"fot. {author} / Pixabay", font=F("Bold", 22), fill=(255, 255, 255, 140))
+    buf = io.BytesIO()
+    img.convert("RGB").save(buf, "JPEG", quality=93)
+    return buf.getvalue()
 
 
 def queue_instagram(ig_deals, chat_id, events=()):
@@ -578,14 +710,10 @@ def queue_instagram(ig_deals, chat_id, events=()):
     queue = []
     for x in ig_deals:
         try:
-            png = make_image(x, chat_id)
-            if not png:
-                continue
-            from PIL import Image
-            import io
+            jpg = make_ig_image(x)
             out_dir.mkdir(parents=True, exist_ok=True)
             name = re.sub(r"[^A-Za-z0-9_-]", "_", x["key"]) + f"_{date.today():%Y%m%d}.jpg"
-            Image.open(io.BytesIO(png)).convert("RGB").save(out_dir / name, "JPEG", quality=92)
+            (out_dir / name).write_bytes(jpg)
             queue.append({"img": f"ig/{name}", "caption": ig_caption(x, events)})
         except Exception as e:  # noqa: BLE001
             print(f"  [instagram] nie przygotowano posta {x['key']}: {e}")
@@ -932,7 +1060,7 @@ def main():
     bot_token = env("TG_BOT_TOKEN") if not dry_run else os.environ.get("TG_BOT_TOKEN")
     chat_id = env("TG_CHAT_ID") if not dry_run else os.environ.get("TG_CHAT_ID")
     drop_needed = float(os.environ.get("DROP", "0.30"))
-    min_months = int(os.environ.get("MIN_MONTHS", "4"))  # ile miesięcy z cenami potrzeba do "typowej ceny"
+    min_months = int(os.environ.get("MIN_MONTHS", "6"))  # ile miesięcy z cenami potrzeba do "typowej ceny"
     max_alerts = int(os.environ.get("MAX_ALERTS_PER_RUN", "8"))
 
     routes = load_json(ROUTES_FILE, {})
@@ -962,7 +1090,7 @@ def main():
     by_route = {}
     for (o, d, m), t in best.items():
         by_route.setdefault((o, d), []).append(float(t["price"]))
-    typical = {k: statistics.median(v) for k, v in by_route.items() if len(v) >= min_months}
+    typical = {k: typical_of(v) for k, v in by_route.items() if len(v) >= min_months}
     route_min = {k: min(v) for k, v in by_route.items()}
 
     deals = []
