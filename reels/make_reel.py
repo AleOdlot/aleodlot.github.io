@@ -260,6 +260,8 @@ def caption(dest, media, price, rnd, source_name="Pexels"):
         "Okazje lotnicze codziennie na AleOdlot ✈️ link w bio",
         "Szukasz taniego lotu? Sprawdź AleOdlot ✈️ link w bio",
     ]))
+    lines.append("💬 Napisz LOT w komentarzu, a wyślę Ci link do tanich lotów!")
+    lines.append(f"📍 {dest.get('q', dest['name'])}")
     lines.append("")
     authors = sorted({m["author"] for m in media if m.get("author")})
     if authors:
