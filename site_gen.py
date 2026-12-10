@@ -481,8 +481,8 @@ def collect(history, origins):
     return routes
 
 
-def typical_prices(history, min_months=4):
-    """Typowa cena trasy = mediana najtańszych cen z kolejnych miesięcy (rok do przodu)."""
+def typical_prices(history, min_months=6):
+    """Typowa cena trasy = 30. percentyl najtańszych cen z kolejnych miesięcy (rok do przodu)."""
     by_route = {}
     for key, t in history.get("latest", {}).items():
         try:
@@ -491,7 +491,12 @@ def typical_prices(history, min_months=4):
             continue
         if t.get("price"):
             by_route.setdefault((o, d), []).append(float(t["price"]))
-    return {k: statistics.median(v) for k, v in by_route.items() if len(v) >= min_months}
+    def p30(vals):
+        v = sorted(vals)
+        k = (len(v) - 1) * 0.3
+        lo, hi = int(k), min(int(k) + 1, len(v) - 1)
+        return v[lo] + (v[hi] - v[lo]) * (k - lo)
+    return {k: p30(v) for k, v in by_route.items() if len(v) >= min_months}
 
 
 def usual_price(history, o, d):
