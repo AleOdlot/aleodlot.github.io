@@ -1,0 +1,49 @@
+name: Instagram – relacja Okazja dnia
+
+on:
+  schedule:
+    - cron: "12 7 * * *"   # codziennie ok. 8:12 (zimą), 9:12 (latem)
+  workflow_dispatch:
+
+concurrency:
+  group: reels
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      PAGES_DIR: ${{ vars.PAGES_DIR || 'reels_pub' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalacja
+        run: pip install -q numpy pillow
+      - name: Grafika relacji
+        run: python reels/ig_engage.py story-make
+      - name: Wrzucenie grafiki do repo
+        run: |
+          test -f out/story.jpg || { echo "Brak okazji - koniec"; exit 0; }
+          DIR="$(printf '%s' "$PAGES_DIR" | tr -d '\r\n ')"
+          mkdir -p "$DIR"
+          find "$DIR" -name '*.jpg' -mtime +1 -delete || true
+          NAME="story_$(date +%Y%m%d_%H%M%S).jpg"
+          cp out/story.jpg "$DIR/$NAME"
+          echo "STORY_URL=https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/$DIR/$NAME" >> "$GITHUB_ENV"
+          git config user.name "AleOdlot bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A "$DIR" reels/story_state.json
+          git commit -m "Relacja $NAME"
+          git pull --rebase --autostash -q && git push -q
+      - name: Publikacja relacji
+        if: env.STORY_URL != ''
+        run: python reels/ig_engage.py story-publish
