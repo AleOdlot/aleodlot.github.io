@@ -253,7 +253,7 @@ function run(){
  $("res").innerHTML=res.slice(0,shown).map(t=>{
   const [to,td,a,b,p,tr,path,dc]=t,di=D.d[td],nd=days(a,b),pg=D.p[to+"-"+td];
   const dt2=a.slice(8,10)+'.'+a.slice(5,7)+'–'+b.slice(8,10)+'.'+b.slice(5,7);
-  return '<div class="card">'+(dc>=10?'<span class="deal">🔥 '+dc+'% taniej niż zwykle</span>':'')
+  return '<div class="card">'+(dc>=10?'<span class="deal">🔥 '+dc+'% taniej niż typowo w roku</span>':'')
   +'<div class="route">'+(pg?'<a class="rl" href="__ROOT__'+pg+'">':'')+D.o[to][0]+' → '+di[0]+(pg?'</a>':'')+flag(di[2])+'</div><div class="price">'+fmt(p)+'</div>'
   +'<div class="meta">📅 '+DAYS[dt(a).getDay()]+' '+a.slice(8,10)+'.'+a.slice(5,7)+' – '+DAYS[dt(b).getDay()]+' '+b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(0,4)+' · '+nd+' dni</div>'
   +'<div class="meta">'+(tr===0?'🛫 bez przesiadek':'🔁 przesiadki: '+tr)+'</div>'
@@ -481,12 +481,21 @@ def collect(history, origins):
     return routes
 
 
+def typical_prices(history, min_months=4):
+    """Typowa cena trasy = mediana najtańszych cen z kolejnych miesięcy (rok do przodu)."""
+    by_route = {}
+    for key, t in history.get("latest", {}).items():
+        try:
+            o, d, _y, _m = key.split("-")
+        except ValueError:
+            continue
+        if t.get("price"):
+            by_route.setdefault((o, d), []).append(float(t["price"]))
+    return {k: statistics.median(v) for k, v in by_route.items() if len(v) >= min_months}
+
+
 def usual_price(history, o, d):
-    vals = []
-    for key, e in history.get("px", {}).items():
-        if key.startswith(f"{o}-{d}-"):
-            vals += e["p"]
-    return statistics.median(vals) if len(vals) >= 5 else None
+    return typical_prices(history).get((o, d))
 
 
 # ---------------------------------------------------------------- strony
@@ -515,7 +524,7 @@ def route_card(cfg, o, d, t, link, href=None, drop=None):
     city = cfg["city"]
     if drop is None:
         drop = cfg.get("disc", lambda *a: 0)(o, d, t)
-    badge = f'<span class="deal">🔥 {drop:.0%} taniej niż zwykle</span>' if drop and drop >= 0.1 else ""
+    badge = f'<span class="deal">🔥 {drop:.0%} taniej niż typowo w roku</span>' if drop and drop >= 0.1 else ""
     more = f'<a href="{href}">📊 Ceny i terminy →</a>' if href else ""
     share = share_btn(f"✈️ {city(o)} → {city(d)} za {pln(t['price'])} ({dates_txt(t)})", href or "")
     return f"""<div class="card">{badge}
@@ -555,15 +564,11 @@ def price_chart(tickets, best):
 
 
 def make_disc(history):
-    """Ile taniej niż zwykle (mediana cen tej trasy w tym miesiącu z poprzednich dni)."""
-    px = history.get("px", {})
+    """O ile taniej niż TYPOWA cena tej trasy w ciągu roku (0 = nie taniej / brak danych)."""
+    typ = typical_prices(history)
 
     def disc(o, d, t):
-        month = t.get("month") or (t.get("departure_at") or "")[:7]
-        vals = px.get(f"{o}-{d}-{month}", {}).get("p", [])
-        if len(vals) < 4:
-            return 0
-        usual = statistics.median(vals)
+        usual = typ.get((o, d))
         return max(0.0, 1 - t["price"] / usual) if usual else 0
     return disc
 
@@ -643,14 +648,14 @@ def build(history, cfg):
         intro = (f"Najtańszy lot na trasie {esc(pair)} w najbliższych miesiącach kosztuje od "
                  f"<b>{pln(best['price'])}</b> (termin: {esc(dates_txt(best))}).")
         if usual:
-            intro += f" Zwykle ceny na tej trasie to ok. <b>{pln(usual)}</b>."
+            intro += f" Typowa cena na tej trasie w ciągu roku to ok. <b>{pln(usual)}</b>."
         faq = f"""<h2>Najczęstsze pytania</h2>
 <p><b>Kiedy najtaniej lecieć na trasie {esc(pair)}?</b><br>Według naszych danych najniższe ceny są w miesiącu:
 {MONTHS_NOM[bm]} {best['month'][:4]} – od {pln(best['price'])}.</p>
 <p><b>Ile kosztuje lot {esc(pair)}?</b><br>W najbliższych miesiącach od {pln(best['price'])}
 do {pln(max(x['price'] for x in tickets))} w obie strony, w zależności od terminu.</p>
 <p><b>Jak nie przegapić promocji?</b><br>Dołącz do naszego kanału na Telegramie – wysyłamy alert,
-gdy cena spada o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więcej.</p>"""
+gdy cena jest o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więcej niższa niż typowo w ciągu roku.</p>"""
         body = f"""<div class="hero"><div class="wrap">
 <h1>Tanie loty {esc(rt)}</h1><p>Od {pln(best['price'])} w obie strony · ceny sprawdzane 2× dziennie</p>
 <a class="btn" href="{esc(link_for(best))}" rel="nofollow sponsored">Najtańszy termin →</a></div></div>
@@ -799,6 +804,32 @@ gdy cena spada o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więc
                                     drop=x.get("drop"))
                          for x in deals if (x["t"].get("departure_at") or "")[:10] >= date.today().isoformat())
     n_dest = len({d for (_o, d) in cheapest_by_route})
+    # --- "Najtaniej z Polski w ciągu roku": dla każdego kierunku najtańszy lot z dowolnego
+    #     polskiego lotniska w ciągu najbliższych 12 miesięcy, porównany z typową ceną
+    typ = typical_prices(history)
+    pl_origins = {o for o in origins if (cfg["geo_country"](o) or "").upper() == "PL"} or set(origins)
+    best_pl = {}
+    for (o, d), t in cheapest_by_route.items():
+        if o in pl_origins and (d not in best_pl or t["price"] < best_pl[d][1]["price"]):
+            best_pl[d] = (o, t)
+
+    def pl_card(d, o, t):
+        y, m = t["month"].split("-")
+        usual = typ.get((o, d))
+        hot = usual and t["price"] <= usual * (1 - float(os.environ.get("DROP", "0.30")))
+        href = route_path(o, d).replace("index.html", "")
+        return (f'<div class="card">{"<span class=deal>🔥 Hot – dużo taniej niż typowo</span>" if hot else ""}'
+                f'<div class="route"><a class="rl" href="{href}">{esc(city(d))}</a>{flag(cfg, d)}</div>'
+                f'<div class="price">{pln(t["price"])}</div>'
+                f'<div class="meta">✈️ {esc(frm_of(o))} · 🗓 {MONTHS_NOM[int(m) - 1]} {y}</div>'
+                + (f'<div class="meta">typowo ok. {pln(usual)} w ciągu roku</div>' if usual else "")
+                + f'<a class="go" href="{esc(link_for(t))}" rel="nofollow sponsored">Sprawdź lot →</a></div>')
+    ranked = sorted(best_pl.items(), key=lambda x: x[1][1]["price"] / (typ.get((x[1][0], x[0])) or x[1][1]["price"] * 1.0001))
+    pl_html = "".join(pl_card(d, o, t) for d, (o, t) in ranked[:24])
+    pl_section = (f'<section><div class="wrap"><h2>🇵🇱 Najtaniej z Polski w ciągu roku</h2>'
+                  f'<p class="note">Najtańszy lot w obie strony z dowolnego polskiego lotniska w najbliższych 12 miesiącach. '
+                  f'Na górze kierunki, gdzie cena jest najniższa w porównaniu z typową.</p>'
+                  f'<div class="grid">{pl_html}</div></div></section>') if pl_html else ""
     ev_tiles = "".join(
         tile(f'?kiedy={esc(k)}#szukaj', l["emoji"], l["name"], f"od {pln(min(i['t']['price'] for i in l['items']))}")
         for k, l in sorted(lists.items(), key=lambda x: x[1]["sort"]) if l["kind"] == "event")
@@ -813,6 +844,7 @@ gdy cena spada o {round(float(os.environ.get('DROP', '0.30')) * 100)}% lub więc
 <p>{TAGLINE} · {n_dest} kierunków. Wybierz filtry i znajdź swój lot.</p></div></div>
 {search_part}
 {f'<section><div class="wrap"><h2>🔥 Najnowsze okazje</h2><div class="grid">{deal_cards}</div></div></section>' if deal_cards else ''}
+{pl_section}
 {airhelp_box(cfg)}
 <section><div class="wrap"><h2>Loty z Twojego miasta</h2><div class="pills">{origin_pills}</div>
 <div class="pills"><a href="kiedy/">🗓 Wszystkie terminy: miesiące, weekendy, wydarzenia</a></div></div></section>"""

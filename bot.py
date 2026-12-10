@@ -5,8 +5,9 @@ Tanie Loty Bot - alerty o tanich lotach na kanal Telegram.
 Raz dziennie:
   1. pobiera najtansze ceny z Travelpayouts (Aviasales Data API),
   2. zapisuje je do history.json,
-  3. jesli cena spadla o >= 30% wzgledem mediany (albo jest ponizej Twojego progu),
-     wysyla alert z linkiem partnerskim na kanal Telegram.
+  3. jesli cena jest o >= 30% nizsza od TYPOWEJ ceny tej trasy w ciagu roku
+     (mediana najtanszych cen z kolejnych 12 miesiecy) i jest to najtanszy miesiac
+     na tej trasie - wysyla alert na Telegram i (opcjonalnie) post na Instagram.
 
 Uzywa tylko standardowej biblioteki Pythona - nic nie trzeba instalowac.
 
@@ -309,8 +310,7 @@ def make_image(deal, channel):
     d.text((M, 790), when, font=_font(52), fill=white)
 
     if deal.get("median"):
-        save = deal["median"] - deal["price"]
-        d.text((M, 870), f"oszczędzasz ~{pln(save)}", font=_font(44, False), fill=white)
+        d.text((M, 870), f"typowo ~{pln(deal['median'])} w ciągu roku", font=_font(44, False), fill=white)
 
     d.line((M, 960, W - M, 960), fill=white, width=3)
     footer = f"Codzienne alerty: t.me/{channel.lstrip('@')}"
@@ -529,7 +529,7 @@ def build_message(deal, link, events=(), extras=""):
     lines = [f"✈️ <b>{city(deal['origin'])} → {city(deal['destination'])}</b>"]
     price_line = f"💰 <b>{pln(deal['price'])}</b>"
     if deal.get("median"):
-        price_line += f" (zwykle ~{pln(deal['median'])}, <b>−{deal['drop']:.0%}</b>)"
+        price_line += f" (typowo ~{pln(deal['median'])} w ciągu roku, <b>−{deal['drop']:.0%}</b>)"
         price_line += f"\n💸 Oszczędzasz ~{pln(deal['median'] - deal['price'])}"
     lines.append(price_line)
     dep, ret = nice_date(t.get("departure_at")), nice_date(t.get("return_at"))
@@ -544,6 +544,53 @@ def build_message(deal, link, events=(), extras=""):
     lines.append(hashtags(deal["origin"], deal["destination"], t, events))
     lines.append("<i>Ceny zmieniają się szybko – sprawdź przed zakupem. Link partnerski.</i>")
     return "\n".join(lines)
+
+
+# ---------- Instagram: post z okazją ----------
+
+IG_QUEUE_FILE = BASE / "ig_queue.json"
+
+
+def ig_caption(deal, events=()):
+    """Opis posta na Instagram (bez HTML; linki na IG nie są klikalne, więc 'link w bio')."""
+    t = deal["ticket"]
+    lines = [f"✈️ {city(deal['origin'])} → {city(deal['destination'])}"]
+    p = f"💰 {pln(deal['price'])} w obie strony" if t.get("return_at") else f"💰 {pln(deal['price'])} w jedną stronę"
+    if deal.get("median"):
+        p += f" (typowo ~{pln(deal['median'])})"
+    lines.append(p)
+    dep, ret = nice_date(t.get("departure_at")), nice_date(t.get("return_at"))
+    lines.append(f"📅 {dep} – {ret}" if ret else f"📅 {dep}")
+    tr = t.get("transfers")
+    if tr is not None:
+        lines.append("🛫 bez przesiadek" if tr == 0 else f"🔁 przesiadki: {tr}")
+    lines += ["", "🔗 Ten lot i więcej okazji znajdziesz na AleOdlot – link w bio!",
+              "🔔 Alerty od razu na Telegramie – też w bio.", "",
+              "Ceny zmieniają się szybko – sprawdź przed zakupem.", "",
+              hashtags(deal["origin"], deal["destination"], t, events) + " #tanieloty #okazja #aleodlot"]
+    return "\n".join(lines)
+
+
+def queue_instagram(ig_deals, chat_id, events=()):
+    """Zapisuje grafiki (JPEG) do docs/ig/ i kolejkę ig_queue.json.
+    Publikuje je ig_post.py PO wdrożeniu strony (Instagram pobiera obrazek z adresu strony)."""
+    out_dir = BASE / "docs" / "ig"
+    queue = []
+    for x in ig_deals:
+        try:
+            png = make_image(x, chat_id)
+            if not png:
+                continue
+            from PIL import Image
+            import io
+            out_dir.mkdir(parents=True, exist_ok=True)
+            name = re.sub(r"[^A-Za-z0-9_-]", "_", x["key"]) + f"_{date.today():%Y%m%d}.jpg"
+            Image.open(io.BytesIO(png)).convert("RGB").save(out_dir / name, "JPEG", quality=92)
+            queue.append({"img": f"ig/{name}", "caption": ig_caption(x, events)})
+        except Exception as e:  # noqa: BLE001
+            print(f"  [instagram] nie przygotowano posta {x['key']}: {e}")
+    IG_QUEUE_FILE.write_text(json.dumps(queue, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[instagram] w kolejce: {len(queue)} post(y)")
 
 
 # ---------- zbieranie cen: wszystkie kierunki z danego lotniska ----------
@@ -885,12 +932,12 @@ def main():
     bot_token = env("TG_BOT_TOKEN") if not dry_run else os.environ.get("TG_BOT_TOKEN")
     chat_id = env("TG_CHAT_ID") if not dry_run else os.environ.get("TG_CHAT_ID")
     drop_needed = float(os.environ.get("DROP", "0.30"))
-    min_history = int(os.environ.get("MIN_HISTORY_DAYS", "7"))
+    min_months = int(os.environ.get("MIN_MONTHS", "4"))  # ile miesięcy z cenami potrzeba do "typowej ceny"
     max_alerts = int(os.environ.get("MAX_ALERTS_PER_RUN", "8"))
 
     routes = load_json(ROUTES_FILE, {})
     origins = routes.get("origins", ["WAW"])
-    months = months_ahead(int(routes.get("months_ahead", 6)))
+    months = months_ahead(int(routes.get("months_ahead", 12)))
     thresholds = routes.get("thresholds", {})
     events = load_json(EVENTS_FILE, {}).get("events", [])
 
@@ -910,6 +957,14 @@ def main():
     best, pool = collect_all(tp_token, origins, months, market)
     print(f"\nRazem: {len(best)} tras×miesięcy, {len({k[1] for k in best})} kierunków, {len(pool)} terminów")
 
+    # Typowa cena trasy = mediana najtańszych cen z kolejnych miesięcy (cały rok do przodu).
+    # Dzięki temu "taniej niż zwykle" znaczy naprawdę taniej niż przez większość roku.
+    by_route = {}
+    for (o, d, m), t in best.items():
+        by_route.setdefault((o, d), []).append(float(t["price"]))
+    typical = {k: statistics.median(v) for k, v in by_route.items() if len(v) >= min_months}
+    route_min = {k: min(v) for k, v in by_route.items()}
+
     deals = []
     for (o, d, m), t in best.items():
         key = f"{o}-{d}-{m}"
@@ -922,10 +977,12 @@ def main():
         history["px"][key] = {"d": today, "p": (past + [price])[-30:]}
 
         reason, median, drop = None, None, 0.0
-        if len(past) >= min_history:
-            median = statistics.median(past)
-            drop = (median - price) / median if median else 0
-            if drop >= drop_needed:
+        typ = typical.get((o, d))
+        if typ:
+            median = typ
+            drop = (typ - price) / typ
+            # okazja = dużo taniej niż typowo w roku ORAZ najtańszy miesiąc na tej trasie
+            if drop >= drop_needed and price <= route_min[(o, d)]:
                 reason = "spadek"
         limit = thresholds.get(f"{o}-{d}")
         if limit and price <= limit:
@@ -944,6 +1001,7 @@ def main():
     deals = deals[:max_alerts]
     print(f"Znalezione okazje: {len(deals)}")
 
+    sent = []
     if deals:
         raw_urls = [AVIASALES + x["ticket"]["link"] for x in deals if x["ticket"].get("link")]
         links = partner_links(tp_token, project_id, marker, raw_urls) if raw_urls else {}
@@ -970,6 +1028,7 @@ def main():
                 else:
                     telegram_send(bot_token, chat_id, msg)
                 history["alerts"][x["key"]] = {"d": today, "p": x["price"]}
+                sent.append(x)
                 log = history.setdefault("deals_log", [])
                 log.append({"o": x["origin"], "d": x["destination"], "t": slim(x["ticket"]),
                             "drop": x["drop"], "date": today})
@@ -992,6 +1051,11 @@ def main():
             import traceback
             traceback.print_exc()
             print(f"[strona] błąd generowania: {e}")
+
+    # Instagram: najlepsze okazje z tego uruchomienia jako posty (domyślnie 1 na uruchomienie)
+    ig_n = int(os.environ.get("IG_POSTS_PER_RUN", "1"))
+    queue_instagram(sorted(sent, key=lambda x: x["drop"], reverse=True)[:ig_n] if ig_n > 0 else [],
+                    chat_id, events)
 
     HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("Zapisano history.json")
