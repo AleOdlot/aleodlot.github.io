@@ -1,0 +1,35 @@
+name: Instagram – odpowiedzi na LOT
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # co 15 minut
+  workflow_dispatch:
+
+concurrency:
+  group: ig-comments
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Odpowiedz na komentarze LOT
+        run: python reels/ig_engage.py comments
+      - name: Zapisz, komu już odpisano
+        run: |
+          git config user.name "AleOdlot bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add reels/comments_done.json
+          git commit -m "Komentarze LOT" || exit 0
+          git pull --rebase --autostash -q && git push -q
