@@ -42,7 +42,7 @@ jobs:
           TP_SITE_PROJECT_ID: ${{ secrets.TP_SITE_PROJECT_ID }}
           SITE_URL: https://aleodlot.github.io/
           DROP: "0.25"
-          MIN_HISTORY_DAYS: "4"
+          IG_POSTS_PER_RUN: "1"
 
       - name: Zapisz historię cen
         run: |
@@ -64,3 +64,12 @@ jobs:
       - name: Opublikuj stronę
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Post z okazją na Instagram
+        if: success()
+        continue-on-error: true
+        run: python ig_post.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          SITE_URL: https://aleodlot.github.io/
