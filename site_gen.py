@@ -204,7 +204,7 @@ function link(path){const u="https://www.aviasales.com"+path;
  if(D.tpl)return D.tpl.replace("{u}",encodeURIComponent(u));return u+(u.includes("?")?"&":"?")+"marker="+D.mk;}
 function flag(cc){return cc&&cc.length===2?'<img class="flag" src="https://flagcdn.com/w40/'+cc.toLowerCase()+'.png" alt="" width="22" height="16" loading="lazy">':'';}
 function esc(x){return String(x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
-function kiwi(o,d,a,b){if(!D.kt)return "";const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+a+"&return="+b;
+function kiwi(o,d,a,b){if(!D.kt)return "";const kd=x=>x.slice(8,10)+"-"+x.slice(5,7)+"-"+x.slice(0,4);const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+kd(a)+"&return="+kd(b);
  return '<a class="kiwi" href="'+D.kt.replace("{u}",encodeURIComponent(u))+'" rel="nofollow sponsored" target="_blank">🥝 Porównaj ceny na Kiwi →</a>';}
 function countryName(cc){try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}}
 function init(){
@@ -292,7 +292,7 @@ const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 const isWeekend=(a,b)=>{const w1=dt(a).getDay(),w2=dt(b).getDay(),n=days(a,b);return [4,5,6].includes(w1)&&[0,1].includes(w2)&&n>=1&&n<=4;};
 const lenOk=(v,a,b)=>{const n=days(a,b);if(!v)return true;if(v==="weekend")return isWeekend(a,b);if(v==="tydzien")return n>=5&&n<=9;return n>=10&&n<=30;};
 const link=path=>{const u="https://www.aviasales.com"+path;return D.tpl?D.tpl.replace("{u}",encodeURIComponent(u)):u+(u.includes("?")?"&":"?")+"marker="+D.mk;};
-const kiwi=(o,d,a,b)=>{if(!D.kt)return "";const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+a+"&return="+b;
+const kiwi=(o,d,a,b)=>{if(!D.kt)return "";const kd=x=>x.slice(8,10)+"-"+x.slice(5,7)+"-"+x.slice(0,4);const u="https://www.kiwi.com/deep?from="+o+"&to="+d+"&departure="+kd(a)+"&return="+kd(b);
  return '<a class="kiwi" href="'+D.kt.replace("{u}",encodeURIComponent(u))+'" rel="nofollow sponsored" target="_blank">🥝 Porównaj ceny na Kiwi →</a>';};
 const country=cc=>{try{return regionNames&&cc?regionNames.of(cc):"";}catch(e){return "";}};
 function questions(){

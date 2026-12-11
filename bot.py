@@ -344,9 +344,10 @@ def kiwi_url(origin, destination, ticket):
     dep, ret = to_date(ticket.get("departure_at")), to_date(ticket.get("return_at"))
     if not dep:
         return None
-    url = f"https://www.kiwi.com/deep?from={origin}&to={destination}&departure={dep.isoformat()}"
+    # Kiwi przyjmuje daty w formacie DD-MM-RRRR
+    url = f"https://www.kiwi.com/deep?from={origin}&to={destination}&departure={dep:%d-%m-%Y}"
     if ret:
-        url += f"&return={ret.isoformat()}"
+        url += f"&return={ret:%d-%m-%Y}"
     return url
 
 
@@ -929,6 +930,10 @@ def link_template(token, project, marker, history, probe="https://www.aviasales.
             if enc in full:
                 tpl = full.replace(enc, "{u}")
                 break
+        if not tpl and re.search(r"[?&]u=", full):
+            # Travelpayouts czasem przerabia adres docelowy (np. Kiwi: /deep -> /searchDeep?deeplinkId=...).
+            # Link tp.media/r?...&u=<adres> przekierowuje na dowolny adres marki, więc podmieniamy samo u=.
+            tpl = re.sub(r"([?&]u=)[^&]*", lambda m: m.group(1) + "{u}", full, count=1)
     if tpl:
         cache[key] = tpl
         history.get("tpl_fail", {}).pop(key, None)
@@ -941,7 +946,7 @@ def link_template(token, project, marker, history, probe="https://www.aviasales.
 
 def kiwi_template(token, project, marker, history):
     """Szablon linku partnerskiego Kiwi.com (działa, gdy program Kiwi jest podłączony do projektu strony)."""
-    probe = "https://www.kiwi.com/deep?from=WAW&to=BCN&departure=2027-01-01&return=2027-01-08"
+    probe = "https://www.kiwi.com/deep?from=WAW&to=BCN&departure=01-01-2027&return=08-01-2027"
     return link_template(token, project, marker, history, probe=probe, key=f"kiwi:{project}")
 
 SITE_MAX_NEW_LINKS = 500  # ile nowych linków partnerskich generujemy na jedno uruchomienie
@@ -1180,10 +1185,36 @@ def main():
             traceback.print_exc()
             print(f"[strona] błąd generowania: {e}")
 
-    # Instagram: najlepsze okazje z tego uruchomienia jako posty (domyślnie 1 na uruchomienie)
+    # Instagram: ZAWSZE ig_n postów na uruchomienie. Najpierw prawdziwe okazje (alerty),
+    # a gdy ich brak - najlepszy lot z Polski względem typowej ceny (kierunek bez powtórek przez 14 dni).
     ig_n = int(os.environ.get("IG_POSTS_PER_RUN", "1"))
-    queue_instagram(sorted(sent, key=lambda x: x["drop"], reverse=True)[:ig_n] if ig_n > 0 else [],
-                    chat_id, events)
+    posted = history.setdefault("ig_posted", {})
+    posted = {k: v for k, v in posted.items() if (date.today() - date.fromisoformat(v)).days < 14}
+    chosen = sorted(sent, key=lambda x: x["drop"], reverse=True)[:ig_n] if ig_n > 0 else []
+    if len(chosen) < ig_n:
+        used = {x["destination"] for x in chosen} | set(posted)
+        pool_pl = []
+        for (o, d, m), t in best.items():
+            if (geo.country(o) or "").upper() != "PL" or d in used:
+                continue
+            dep = to_date(t.get("departure_at"))
+            typ = typical.get((o, d))
+            if not dep or (dep - date.today()).days < 7 or not typ:
+                continue
+            pool_pl.append((float(t["price"]) / typ, o, d, m, t, typ))
+        pool_pl.sort(key=lambda x: x[0])
+        for ratio, o, d, m, t, typ in pool_pl:
+            if len(chosen) >= ig_n:
+                break
+            if d in used:
+                continue
+            used.add(d)
+            chosen.append({"key": f"{o}-{d}-{m}", "origin": o, "destination": d, "price": float(t["price"]),
+                           "median": typ, "drop": max(0.0, 1 - ratio), "ticket": t})
+    for x in chosen:
+        posted[x["destination"]] = date.today().isoformat()
+    history["ig_posted"] = posted
+    queue_instagram(chosen, chat_id, events)
 
     HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("Zapisano history.json")
