@@ -946,8 +946,18 @@ def link_template(token, project, marker, history, probe="https://www.aviasales.
 
 def kiwi_template(token, project, marker, history):
     """Szablon linku partnerskiego Kiwi.com (działa, gdy program Kiwi jest podłączony do projektu strony)."""
-    probe = "https://www.kiwi.com/deep?from=WAW&to=BCN&departure=01-01-2027&return=08-01-2027"
-    return link_template(token, project, marker, history, probe=probe, key=f"kiwi:{project}")
+    # Do szablonu wystarczy dowolny link Kiwi (podmieniamy w nim adres docelowy u=...).
+    # Najpierw adres, dla którego Travelpayouts już kiedyś utworzył link (odpowiada od razu);
+    # gdy API odpowie "link creation in progress", ponawiamy kilka razy.
+    probes = ["https://www.kiwi.com/deep?from=WAW&to=BCN&departure=2027-01-01&return=2027-01-08",
+              "https://www.kiwi.com/deep?from=WAW&to=BCN&departure=01-01-2027&return=08-01-2027"]
+    for probe in probes:
+        for attempt in range(3):
+            tpl = link_template(token, project, marker, history, probe=probe, key=f"kiwi:{project}")
+            if tpl:
+                return tpl
+            time.sleep(8)
+    return None
 
 SITE_MAX_NEW_LINKS = 500  # ile nowych linków partnerskich generujemy na jedno uruchomienie
 
