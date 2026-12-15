@@ -64,7 +64,7 @@ jobs:
 
       - name: Opublikuj stronę
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Post z okazją na Instagram
         if: success()
