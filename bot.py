@@ -748,6 +748,27 @@ def sweep(token, origin, month, market, unique):
     return data.get("data") or []
 
 
+# ---------- minimalna długość wyjazdu zależnie od odległości ----------
+# Weekend ma sens do Włoch, ale nie na Phuket. Bilety z krótszym pobytem pomijamy.
+MID_HAUL_AIRPORTS = {"TFS", "TFN", "TCI", "LPA", "ACE", "FUE", "FNC", "PXO", "SMA", "PDL", "TER", "KEF", "REK"}
+MID_HAUL_COUNTRIES = {"EG", "MA", "TN", "TR", "CY", "IL", "JO", "LB", "AE", "QA", "BH", "OM", "KW", "SA",
+                      "GE", "AM", "AZ", "IS", "DZ", "LY"}
+
+
+def min_trip_days(dest):
+    """2 dni - Europa (weekendy OK), 4 - średni dystans, 7 - daleko (Azja, Ameryki, Afryka...)."""
+    if dest in MID_HAUL_AIRPORTS or (geo.country(dest) or "").upper() in MID_HAUL_COUNTRIES:
+        return int(os.environ.get("MIN_DAYS_MID", "4"))
+    if region_of(dest) == "Europa":
+        return int(os.environ.get("MIN_DAYS_SHORT", "2"))
+    return int(os.environ.get("MIN_DAYS_LONG", "7"))
+
+
+def trip_ok(dest, t):
+    n = trip_days(t)
+    return n is not None and min_trip_days(dest) <= n <= 30
+
+
 def collect_all(token, origins, months, market):
     """best[(o, d, miesiąc)] = najtańszy bilet; pool = wiele biletów z różnymi datami."""
     best, pool, seen = {}, [], set()
@@ -777,6 +798,8 @@ def collect_all(token, origins, months, market):
                         continue  # bez lotów krajowych
                     if (t.get("transfers") or 0) > 2:
                         continue
+                    if not trip_ok(d, t):
+                        continue  # np. 3 dni na Phuket - za krótko
                     count += 1
                     k = (o, d, m)
                     if k not in best or t["price"] < best[k]["price"]:
