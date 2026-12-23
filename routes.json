@@ -26,5 +26,41 @@
     "BER-NYC": 1300,
     "PRG-BKK": 2200
   },
-  "_info": "Bot sprawdza WSZYSTKIE kierunki z tych lotnisk. 'destinations' nie jest już potrzebne."
+  "_info": "Bot sprawdza WSZYSTKIE kierunki z tych lotnisk. 'destinations' nie jest już potrzebne.",
+  "channels": [
+    {
+      "name": "Tanie loty z Gdańska",
+      "chat": "@tanielotygdansk",
+      "origins": [
+        "GDN"
+      ],
+      "digest_days": 2,
+      "digest_items": 8,
+      "max_alerts": 3,
+      "intro": "Najtańsze loty z Gdańska w obie strony – ceny sprawdzone dziś:",
+      "tags": "#gdańsk #tanieloty #trójmiasto"
+    },
+    {
+      "name": "Tanie loty na Filipiny",
+      "chat": "@tanielotyfilipiny",
+      "countries": [
+        "PH"
+      ],
+      "origins": [
+        "WAW",
+        "KRK",
+        "KTW",
+        "WRO",
+        "POZ",
+        "PRG",
+        "BER"
+      ],
+      "unique_by": "origin",
+      "digest_days": 3,
+      "digest_items": 7,
+      "max_alerts": 3,
+      "intro": "Najtańszy lot na Filipiny z każdego miasta – ceny sprawdzone dziś:",
+      "tags": "#filipiny #manila #cebu #tanieloty"
+    }
+  ]
 }
