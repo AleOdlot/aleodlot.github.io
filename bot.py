@@ -935,6 +935,91 @@ def telegram_digests(cfg, history, lists, dry_run):
                 print(f"Nie wysłano zestawienia weekendowego: {e}")
 
 
+# ---------- dodatkowe kanały (np. "Loty z Gdańska", "Loty na Filipiny") ----------
+# Konfiguracja w routes.json -> "channels". Każdy kanał: filtr skąd/dokąd, alerty o okazjach i
+# regularne zestawienie najtańszych lotów (żeby kanał żył także bez okazji).
+
+def channel_match(ch, o, d):
+    if ch.get("origins") and o not in ch["origins"]:
+        return False
+    if ch.get("countries") and (geo.country(d) or "").upper() not in [c.upper() for c in ch["countries"]]:
+        return False
+    if ch.get("destinations") and d not in ch["destinations"]:
+        return False
+    return True
+
+
+def extra_channels(channels, cfg, history, all_deals, pool, events, dry_run):
+    if not channels:
+        return
+    today = date.today()
+    state = history.setdefault("channels", {})
+    for ch in channels:
+        chat = (ch.get("chat") or "").strip()
+        if not chat or "TWOJ" in chat.upper():
+            continue
+        st = state.setdefault(chat, {"alerts": {}, "digest": None})
+        st["alerts"] = {k: v for k, v in st["alerts"].items() if (today - date.fromisoformat(v["d"])).days <= 30}
+        ccfg = dict(cfg, chat_id=chat)
+
+        # 1) alerty o okazjach pasujących do kanału
+        mine = [x for x in all_deals if channel_match(ch, x["origin"], x["destination"])]
+        sent = 0
+        for x in mine:
+            if sent >= int(ch.get("max_alerts", 3)):
+                break
+            last = st["alerts"].get(x["key"])
+            if last and (today - date.fromisoformat(last["d"])).days < 7 and x["price"] >= last["p"] * 0.95:
+                continue
+            raw = AVIASALES + x["ticket"].get("link", "")
+            try:
+                link = partner_links(cfg["token"], cfg["project_id"], cfg["marker"], [raw]).get(raw) or with_marker(raw, cfg["marker"])
+            except Exception:  # noqa: BLE001
+                link = with_marker(raw, cfg["marker"])
+            msg = build_message(x, link, events)
+            if dry_run:
+                print(f"\n[{chat}]\n" + msg)
+            else:
+                try:
+                    png = make_image(x, chat)
+                    if png and len(re.sub(r"<[^>]+>", "", msg)) <= 1024:
+                        telegram_send_photo(cfg["bot_token"], chat, png, msg)
+                    else:
+                        telegram_send(cfg["bot_token"], chat, msg)
+                    time.sleep(1)
+                except Exception as e:  # noqa: BLE001
+                    print(f"[{chat}] nie wysłano alertu: {e}")
+                    continue
+            st["alerts"][x["key"]] = {"d": today.isoformat(), "p": x["price"]}
+            sent += 1
+
+        # 2) regularne zestawienie najtańszych lotów
+        every = int(ch.get("digest_days", 3))
+        if st.get("digest") and (today - date.fromisoformat(st["digest"])).days < every:
+            continue
+        cand = [(o, d, t) for o, d, t in pool if channel_match(ch, o, d)
+                and to_date(t.get("departure_at")) and (to_date(t["departure_at"]) - today).days >= 2]
+        by = ch.get("unique_by", "destination")
+        items, seen = [], set()
+        for o, d, t in sorted(cand, key=lambda x: x[2]["price"]):
+            k = o if by == "origin" else d
+            if k in seen:
+                continue
+            seen.add(k)
+            items.append({"o": o, "d": d, "t": slim(t)})
+            if len(items) >= int(ch.get("digest_items", 8)):
+                break
+        if not items:
+            continue
+        try:
+            post_digest(ccfg, f"✈️ <b>{ch.get('name', 'Tanie loty')}</b>",
+                        ch.get("intro", "Najtańsze loty w obie strony – ceny sprawdzone dziś:"),
+                        items, ch.get("tags", "#tanieloty #zestawienie"), dry_run)
+            st["digest"] = today.isoformat()
+        except Exception as e:  # noqa: BLE001
+            print(f"[{chat}] nie wysłano zestawienia: {e}")
+
+
 # ---------- strona internetowa (AleOdlot) ----------
 
 def link_template(token, project, marker, history, probe="https://www.aviasales.com/search/WAW0101BUD08011",
@@ -1164,6 +1249,7 @@ def main():
                       "median": median, "drop": drop, "ticket": t})
 
     deals.sort(key=lambda x: x["drop"], reverse=True)
+    all_deals = list(deals)          # pełna lista - dla dodatkowych kanałów
     deals = deals[:max_alerts]
     print(f"Znalezione okazje: {len(deals)}")
 
@@ -1208,6 +1294,7 @@ def main():
     digest_cfg = {"token": tp_token, "marker": marker, "project_id": project_id,
                   "bot_token": bot_token, "chat_id": chat_id}
     telegram_digests(digest_cfg, history, lists, dry_run)
+    extra_channels(routes.get("channels", []), digest_cfg, history, all_deals, pool, events, dry_run)
 
     prune_history(history)
     if os.environ.get("SITE", "1") == "1":
